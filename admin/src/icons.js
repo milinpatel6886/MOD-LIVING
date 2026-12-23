@@ -8,7 +8,7 @@ export {
   PiCheck as Check, PiFilmStrip as Film, PiTrash as Trash2, PiUploadSimple as Upload, PiArrowDown as ArrowDown,
   PiArrowUp as ArrowUp, PiCopy as Copy, PiPlus as Plus, PiCircle as Circle, PiDatabase as Database, PiKey as KeyRound,
   PiShieldCheck as ShieldCheck, PiUsers as Users, PiArrowUpRight as ArrowUpRight, PiWallet as Wallet, PiChecks as CheckCheck,
-  PiPencilSimple as Pencil, PiMagnifyingGlass as Search, PiCalendarDots as CalendarDays, PiCalendarX as CalendarOff,
+  PiPencilSimple as Pencil, PiMagnifyingGlass as Search, PiArrowsOutSimple as Maximize, PiArrowsInSimple as Minimize, PiCalendarDots as CalendarDays, PiCalendarX as CalendarOff,
   PiInfo as Info, PiSparkle as Sparkles, PiDownloadSimple as Download, PiWarning as AlertTriangle, PiPrinter as Printer,
   PiWhatsappLogo as WhatsApp, PiChatCircleDots as MessageCircle, PiPhone as Phone, PiEye as Eye, PiEyeSlash as EyeOff,
   PiGlobe as Globe, PiLock as Lock, PiSignIn as LogIn, PiUser as User, PiUserCircle as UserCircle, PiNotePencil as Note,

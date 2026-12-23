@@ -126,10 +126,11 @@ input[type='checkbox'], input[type='radio'] { width: auto; height: auto; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
 
 /* ───────── App shell ───────── */
-.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; }
+.shell { --rail-w: 70px; display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .34s cubic-bezier(.22, 1, .36, 1); }
 .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 1.1rem .85rem; background: radial-gradient(420px 260px at 0 0, rgba(238, 42, 47, .16), transparent 70%), radial-gradient(380px 300px at 100% 100%, rgba(33, 71, 245, .22), transparent 70%), var(--side); color: #aab1c5; border-right: 1px solid var(--side-line); overflow: hidden; }
-.side__brand { display: flex; align-items: center; gap: .65rem; padding: .35rem .65rem 1.1rem; }
-.side__brand img { height: 30px; width: auto; }
+.side__brand { display: grid; place-items: center; height: 4.4rem; padding-bottom: .9rem; margin-bottom: .4rem; border-bottom: 1px solid var(--side-line); }
+.side__brand img { grid-area: 1 / 1; height: 36px; width: auto; max-width: 100%; transition: opacity .25s ease, transform .34s cubic-bezier(.22, 1, .36, 1); }
+.side__mark { height: 38px !important; width: 38px !important; border-radius: 11px; opacity: 0; transform: scale(.7); pointer-events: none; }
 .side__brand span { font: 700 .62rem var(--display); letter-spacing: .18em; text-transform: uppercase; padding: .22rem .5rem; border-radius: 6px; color: #fff; background: rgba(255, 255, 255, .1); border: 1px solid var(--side-line); }
 .side__scroll { overflow-y: auto; flex: 1; margin: 0 -.35rem; padding: 0 .35rem; }
 .side__scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-color: transparent; }
@@ -155,7 +156,7 @@ input[type='checkbox'], input[type='radio'] { width: auto; height: auto; }
 .crumbs { display: flex; align-items: center; gap: .5rem; min-width: 0; overflow: hidden; white-space: nowrap; font-size: .84rem; color: var(--muted); font-weight: 500; }
 .crumbs strong { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .topbar__space { flex: 1; min-width: 0; }
-.menu-toggle { display: none; }
+.menu-toggle { display: inline-grid; }
 .topbar .btn { height: 36px; }
 .topbar .avatar { width: 34px; height: 34px; border-radius: 10px; font-size: .8rem; }
 .content { padding: 1.9rem 2.2rem 7rem; max-width: 1240px; width: 100%; margin: 0 auto; animation: rise .45s cubic-bezier(.2, .8, .2, 1); }
@@ -420,3 +421,45 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); }
 .hideable.is-off .hideable__body { opacity: .55; }
 .hideable__body .field { grid-column: auto; }
 .hideable .toggle__label { font-size: .74rem; }
+
+/* ───────── Collapsible sidebar (icon rail), full screen, smooth motion ───────── */
+.side__sub-title { display: none; }
+.side nav a span { white-space: nowrap; }
+.side__group span, .side nav a span, .side__user div { transition: opacity .2s ease; }
+.side nav a { transition: background .2s ease, color .2s ease, transform .2s ease; }
+.side nav a:hover { transform: translateX(2px); }
+.side__group { white-space: nowrap; transition: background .2s ease, color .2s ease; }
+.side__user { transition: background .25s ease, border-color .25s ease, padding .25s ease; }
+.icon-btn { transition: background .2s ease, color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1); }
+.icon-btn:active:not(:disabled) { transform: scale(.92); }
+.topbar .icon-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.menu-toggle svg { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.shell.is-collapsed .menu-toggle svg { transform: rotate(90deg); }
+
+@media (min-width: 901px) {
+  .side { z-index: 25; }
+  .shell.is-collapsed { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+  /* Icons keep exactly the same position as in the wide sidebar: only the labels fade out. */
+  .shell.is-collapsed .side__logo { opacity: 0; transform: scale(.85); }
+  .shell.is-collapsed .side__mark { opacity: 1; transform: none; }
+  .shell.is-collapsed .side__group span, .shell.is-collapsed .side__chev { opacity: 0; width: 0; flex: 0 0 0; overflow: hidden; }
+  .shell.is-collapsed .side__group { gap: 0; }
+  .shell.is-collapsed .side__sec.has-active > .side__group { background: rgba(79, 93, 255, .2); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+  .shell.is-collapsed .side__sec:hover > .side__group { background: rgba(255, 255, 255, .09); color: #fff; }
+  .shell.is-collapsed .side__user { background: transparent; border-color: transparent; padding: .7rem 0; flex-direction: column; gap: .5rem; }
+  .shell.is-collapsed .side__user div { display: none; }
+  .shell.is-collapsed .side__user .avatar { margin: 0 auto; }
+
+  /* The sub-menu becomes a floating panel next to the icon (shown on hover or keyboard focus). */
+  .shell.is-collapsed .side__sub { position: fixed; z-index: 60; left: calc(var(--rail-w) + 8px); top: var(--fly-top, 80px); width: 236px; display: block; padding: .5rem; border-radius: 16px; background: #10131c; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 28px 70px -14px rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .4); opacity: 0; visibility: hidden; transform: translateX(-10px) scale(.97); transform-origin: 0 12px; transition: opacity .18s ease, transform .26s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .26s; }
+  .shell.is-collapsed .side__sub::before { content: ''; position: absolute; left: -14px; top: 0; bottom: 0; width: 14px; }
+  .shell.is-collapsed .side__sec:hover > .side__sub, .shell.is-collapsed .side__sec:has(:focus-visible) > .side__sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .shell.is-collapsed .side__sub-title { display: block; padding: .35rem .75rem .5rem; font: 700 .64rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .4); }
+  .shell.is-collapsed .side__sub > nav { overflow: visible; min-height: 0; margin: 0; padding: 0; border: 0; }
+  .shell.is-collapsed .side__sub nav a { padding: .6rem .75rem; }
+  .shell.is-collapsed .side__sub nav a.is-active::before { display: none; }
+  .shell.is-collapsed .side__sec.is-open > .side__sub > nav { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell, .side__brand img, .side nav a, .side__sub, .icon-btn, .menu-toggle svg { transition: none !important; }
+}

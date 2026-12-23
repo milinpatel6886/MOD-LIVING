@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { CalendarCheck, CheckCircle2, ChevronRight, ExternalLink, FolderOpen, Home, Image as ImageIcon, Inbox, Layers, LayoutDashboard, Wrench, Info, ChevronDown, LogOut, Mail, Menu, Moon, Search, Settings, Sun, Tag, UserCog, Users, PanelTop, PanelBottom, X, XCircle } from './icons';
+import { CalendarCheck, CheckCircle2, ChevronRight, ExternalLink, FolderOpen, Home, Image as ImageIcon, Inbox, Layers, LayoutDashboard, Wrench, Info, ChevronDown, LogOut, Mail, Menu, Maximize, Minimize, Moon, Search, Settings, Sun, Tag, UserCog, Users, PanelTop, PanelBottom, X, XCircle } from './icons';
 import { GlobalSpinner, Spinner } from './components/Spinner';
 import { AdminProvider, useAdmin } from './context';
 import Editor from './components/Editor';
@@ -67,7 +67,29 @@ const ALL_NAV = NAV_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.l
 function Shell() {
   const { email, logout, content } = useAdmin();
   const [open, setOpen] = useState(false);
+  // Desktop: the sidebar can shrink to a slim icon rail (remembered between visits).
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('modliving:side-collapsed') === '1');
   const [theme, toggleTheme] = useTheme();
+  const [full, setFull] = useState(Boolean(document.fullscreenElement));
+  useEffect(() => {
+    const sync = () => setFull(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  const toggleMenu = () => {
+    if (window.matchMedia('(max-width: 900px)').matches) return setOpen((o) => !o);
+    setCollapsed((v) => {
+      localStorage.setItem('modliving:side-collapsed', v ? '0' : '1');
+      return !v;
+    });
+  };
+  // In the icon rail the sub-menu opens as a floating panel next to the icon you hover.
+  const placeFlyout = (e, count) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const h = count * 42 + 64;
+    e.currentTarget.style.setProperty('--fly-top', `${Math.max(72, Math.min(r.top, window.innerHeight - h - 12))}px`);
+  };
   const { pathname } = useLocation();
   const current = ALL_NAV.find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to) && i.to !== '/')) || ALL_NAV[0];
   const initial = (email || 'A')[0];
@@ -76,23 +98,23 @@ function Shell() {
   const toggleGroup = (label) => setOpenGroups((s) => { const n = new Set(s); if (n.has(label)) n.delete(label); else n.add(label); return n; });
 
   return (
-    <div className="shell">
+    <div className={`shell ${collapsed ? 'is-collapsed' : ''}`}>
       <aside className={`side ${open ? 'is-open' : ''}`}>
         <div className="side__brand">
-          <img src={asset("/uploads/logo-white-300.png")} alt="MOD LIVING" />
-          <span>Admin</span>
+          <img className="side__logo" src={asset("/uploads/logo-white-600.png")} alt="MOD LIVING" />
+          <img className="side__mark" src={`${import.meta.env.BASE_URL}android-chrome-192x192.png`} alt="" aria-hidden="true" />
         </div>
         <div className="side__scroll" onClick={() => setOpen(false)}>
           {NAV_GROUPS.map((g) => (
-            <div key={g.label} className={`side__sec ${openGroups.has(g.label) ? 'is-open' : ''} ${current.group === g.label ? 'has-active' : ''}`}>
-              <button type="button" className="side__group" aria-expanded={openGroups.has(g.label)} onClick={(e) => { e.stopPropagation(); toggleGroup(g.label); }}>
+            <div key={g.label} className={`side__sec ${openGroups.has(g.label) ? 'is-open' : ''} ${current.group === g.label ? 'has-active' : ''}`} onMouseEnter={(e) => placeFlyout(e, g.items.length)} onFocus={(e) => placeFlyout(e, g.items.length)}>
+              <button type="button" className="side__group" title={g.label} aria-expanded={openGroups.has(g.label)} onClick={(e) => { e.stopPropagation(); toggleGroup(g.label); }}>
                 <g.icon size={17} />
                 <span>{g.label}</span>
                 <ChevronDown size={15} className="side__chev" />
               </button>
-              <div className="side__sub"><nav>
+              <div className="side__sub"><div className="side__sub-title">{g.label}</div><nav>
                 {g.items.map(({ to, label, icon: Icon, end }) => (
-                  <NavLink key={to} to={to} end={end} tabIndex={openGroups.has(g.label) ? 0 : -1} className={({ isActive }) => (isActive ? 'is-active' : '')}><Icon size={17} /> {label}</NavLink>
+                  <NavLink key={to} to={to} end={end} tabIndex={openGroups.has(g.label) ? 0 : -1} className={({ isActive }) => (isActive ? 'is-active' : '')}><Icon size={17} /> <span>{label}</span></NavLink>
                 ))}
               </nav></div>
             </div>
@@ -107,10 +129,11 @@ function Shell() {
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <div className="main">
         <header className="topbar">
-          <button type="button" className="icon-btn menu-toggle" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X size={22} /> : <Menu size={22} />}</button>
+          <button type="button" className="icon-btn menu-toggle" onClick={toggleMenu} aria-label="Toggle menu" aria-expanded={open || !collapsed} title="Toggle menu">{open ? <X size={22} /> : <Menu size={22} />}</button>
           <div className="crumbs"><span>{current.group}</span><ChevronRight size={14} /><strong>{current.label}</strong></div>
           <span className="topbar__space" />
           <button type="button" className="icon-btn" onClick={toggleTheme} aria-label="Toggle dark mode" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
+          {document.fullscreenEnabled && <button type="button" className="icon-btn" onClick={toggleFull} aria-label="Toggle full screen" title={full ? 'Exit full screen' : 'Full screen'}>{full ? <Minimize size={18} /> : <Maximize size={18} />}</button>}
           <a href={SITE_URL} target="_blank" rel="noreferrer" className="btn"><ExternalLink size={15} /> <span>View website</span></a>
           <span className="avatar" title={email}>{initial}</span>
         </header>
