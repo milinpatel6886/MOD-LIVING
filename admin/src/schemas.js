@@ -164,6 +164,75 @@ export const footerPage = {
   ],
 };
 
+// ───────── SEO & Google ─────────
+const meta = (key, title, help) => ({ type: 'section', key, title, description: help, open: false, fields: [text('title', 'Page title (shown on Google)', { help: 'Best 50–65 characters. Put the main words first, e.g. "Modular Kitchen in Ahmedabad | MOD LIVING". Leave empty to use the default.' }), area('description', 'Description (shown under the title)', { rows: 3, help: 'Best 120–160 characters. Say what you do, where, and invite the click.' })] });
+const faqFields = [text('q', 'Question', { help: 'Write it the way a customer would ask Google or ChatGPT.' }), area('a', 'Answer', { rows: 4, help: 'A clear, honest answer in 2–4 sentences. AI assistants quote these.' })];
+
+export const seoPage = {
+  title: 'SEO & Google',
+  description: 'How MOD LIVING appears on Google, Google Maps and in AI answers (ChatGPT, Gemini, Claude, Perplexity). Fill in real details: the more accurate and complete, the better you rank. Keep your name, address and phone EXACTLY the same here, in Site Settings, on your Google Business Profile and on every directory.',
+  parts: [
+    {
+      key: 'seo',
+      spec: {
+        type: 'group',
+        fields: [
+          text('city', 'City', { half: true }),
+          text('region', 'State', { half: true }),
+          text('postalCode', 'Pincode', { half: true }),
+          text('priceRange', 'Price range (optional)', { half: true, help: 'Only if you want to show it, e.g. ₹₹ or ₹₹₹.' }),
+          text('latitude', 'Map latitude (optional)', { half: true, help: 'Right-click your showroom on Google Maps and copy the first number.' }),
+          text('longitude', 'Map longitude (optional)', { half: true }),
+          text('googleBusinessUrl', 'Google Business Profile link', { help: 'The link to your Google Maps / Business listing. This is the single biggest factor for "near me" and local searches.' }),
+          { type: 'strings', key: 'social', label: 'Your Instagram, Facebook, YouTube, JustDial, IndiaMART… links', addLabel: 'Add link' },
+          { type: 'strings', key: 'areasServed', label: 'Areas you serve', addLabel: 'Add area', help: 'Add every locality and city you work in. Each one helps you appear for searches in that area.' },
+          { type: 'strings', key: 'keywords', label: 'Search phrases to target', addLabel: 'Add phrase', help: 'What people type in Google, e.g. "modular kitchen in Ahmedabad".' },
+          area('aiSummary', 'Short introduction for AI assistants and Google', { rows: 4, help: 'Two or three plain sentences: who you are, what you make, where. ChatGPT, Gemini, Claude and Perplexity read this (also on /llms.txt).' }),
+          meta('home', '2 · Home page title & description', 'Leave empty to use Site Settings > "Google title / description".'),
+          meta('projects', '3 · Projects page title & description'),
+          meta('contact', '4 · Contact page title & description'),
+          {
+            type: 'list',
+            key: 'faqs',
+            label: '5 · Questions customers ask (FAQ)',
+            card: true,
+            help: 'Shown on the Home page text and as rich answers on Google. AI assistants love clear questions and answers: add at least 8.',
+            idKey: 'id',
+            addLabel: 'Add question',
+            itemTitle: (i) => i.q || 'New question',
+            newItem: () => ({ q: '', a: '' }),
+            fields: faqFields,
+          },
+          {
+            type: 'list',
+            key: 'landing',
+            label: '6 · Service pages for Google (one page per search)',
+            card: true,
+            help: 'Each page targets one search, e.g. "modular kitchen in Ahmedabad". It gets its own web address (/the-slug), is added to the sitemap and linked in the footer. Add more pages for other searches such as "L-shaped modular kitchen Ahmedabad".',
+            idKey: 'id',
+            addLabel: 'Add service page',
+            thumbKey: 'image',
+            itemTitle: (i) => `${i.h1 || 'New page'}  →  /${i.slug || '…'}  ${i.visible === false ? '(hidden)' : ''}`,
+            newItem: () => ({ visible: true, slug: '', title: '', description: '', h1: '', intro: '', image: '', sections: [{ h: '', t: '' }], points: [], faqs: [] }),
+            fields: [
+              { type: 'toggle', key: 'visible', label: 'Show this page' },
+              text('slug', 'Web address (small letters, numbers and dashes)', { help: 'e.g. modular-kitchen-in-ahmedabad becomes yoursite.com/modular-kitchen-in-ahmedabad' }),
+              text('h1', 'Main heading (what the page is about)', { help: 'Include the service and the city.' }),
+              text('title', 'Google title', { help: 'About 50–65 characters.' }),
+              area('description', 'Google description', { rows: 2, help: 'About 120–160 characters.' }),
+              area('intro', 'Opening paragraph', { rows: 3 }),
+              media('image', 'Photo', 'image'),
+              { type: 'list', key: 'sections', label: 'Text sections', addLabel: 'Add section', itemTitle: (s) => s.h || 'New section', newItem: () => ({ h: '', t: '' }), fields: [text('h', 'Heading'), area('t', 'Text', { rows: 5, help: 'Write useful, honest information. Real detail ranks better than keyword stuffing.' })] },
+              { type: 'strings', key: 'points', label: 'Key points (tick list)', addLabel: 'Add point' },
+              { type: 'list', key: 'faqs', label: 'Questions on this page', addLabel: 'Add question', itemTitle: (f) => f.q || 'New question', newItem: () => ({ q: '', a: '' }), fields: faqFields },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+};
+
 const section = (key, title, fields, extra = {}) => ({ type: 'section', key, title, toggleKey: 'visible', toggleLabel: 'Show on website', fields, open: false, ...extra });
 
 export const homePage = {

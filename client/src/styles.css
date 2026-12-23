@@ -428,3 +428,26 @@ html { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 
 .about--solo { grid-template-columns: minmax(0, 760px); justify-content: center; text-align: center; }
 .about--solo .ticks { justify-items: center; }
+
+/* ───────── SEO service pages ───────── */
+.crumbs { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; font-size: .85rem; opacity: .85; }
+.crumbs a { text-decoration: underline; text-underline-offset: 3px; }
+.landing__intro { max-width: 46rem; margin: 1.2rem auto 0; font-size: 1.1rem; line-height: 1.7; opacity: .9; }
+.landing { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.landing__main h2 { margin: 2.2rem 0 .8rem; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.landing__main h2:first-child { margin-top: 0; }
+.landing__main p { line-height: 1.8; color: var(--muted); }
+.landing__side { position: sticky; top: 6rem; display: grid; gap: 1.4rem; }
+.landing__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+.landing__points { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.landing__points li { display: flex; gap: .6rem; align-items: flex-start; line-height: 1.5; }
+.landing__points svg { flex: none; margin-top: .15rem; color: var(--accent); }
+.landing__side .btn { justify-self: start; }
+.landing__more { display: grid; gap: .5rem; padding-top: 1rem; border-top: 1px solid var(--line, rgba(128, 128, 128, .25)); }
+.landing__more h3 { font-size: 1rem; }
+.landing__more a { color: var(--accent); }
+.faq { display: grid; gap: .7rem; }
+.faq details { border: 1px solid var(--line, rgba(128, 128, 128, .25)); border-radius: 14px; padding: .9rem 1.1rem; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq p { margin: .7rem 0 0; }
+@media (max-width: 900px) { .landing { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .landing__side { position: static; } }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { CalendarCheck, CheckCircle2, ChevronRight, ExternalLink, FolderOpen, Home, Image as ImageIcon, Inbox, Layers, LayoutDashboard, Wrench, Info, ChevronDown, LogOut, Mail, Menu, Moon, Settings, Sun, Tag, UserCog, Users, PanelTop, PanelBottom, X, XCircle } from './icons';
+import { CalendarCheck, CheckCircle2, ChevronRight, ExternalLink, FolderOpen, Home, Image as ImageIcon, Inbox, Layers, LayoutDashboard, Wrench, Info, ChevronDown, LogOut, Mail, Menu, Moon, Search, Settings, Sun, Tag, UserCog, Users, PanelTop, PanelBottom, X, XCircle } from './icons';
 import { GlobalSpinner, Spinner } from './components/Spinner';
 import { AdminProvider, useAdmin } from './context';
 import Editor from './components/Editor';
@@ -19,7 +19,7 @@ import Leaves from './pages/hr/Leaves';
 import Monthly from './pages/hr/Monthly';
 import Salary from './pages/hr/Salary';
 import { useTheme } from './theme';
-import { aboutPage, contactPage, footerPage, headerPage, homeBannerPage, menuPage, servicesPage, offerPage, projectsPage, sitePage } from './schemas';
+import { aboutPage, contactPage, footerPage, headerPage, homeBannerPage, menuPage, servicesPage, offerPage, projectsPage, seoPage, sitePage } from './schemas';
 import { asset } from './apiBase';
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || (import.meta.env.DEV ? 'http://localhost:5173' : '/');
@@ -46,6 +46,7 @@ const NAV_GROUPS = [
       { to: '/footer', label: 'Footer', icon: PanelBottom },
       { to: '/offer', label: 'Offer Banner', icon: Tag },
       { to: '/site', label: 'Site Settings', icon: Settings },
+      { to: '/seo', label: 'SEO & Google', icon: Search },
       { to: '/media', label: 'Media Library', icon: ImageIcon },
     ],
   },
@@ -160,6 +161,7 @@ function Routed() {
           <Route path="contact" element={<Editor key="contact" page={contactPage} />} />
           <Route path="offer" element={<Editor key="offer" page={offerPage} />} />
           <Route path="site" element={<Editor key="site" page={sitePage} />} />
+          <Route path="seo" element={<Editor key="seo" page={seoPage} />} />
           <Route path="media" element={<MediaLibrary />} />
           <Route path="leads" element={<Leads />} />
           <Route path="attendance" element={<Navigate to="daily" replace />} />

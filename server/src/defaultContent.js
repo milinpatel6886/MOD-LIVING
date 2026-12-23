@@ -1,6 +1,8 @@
 // Starting content for the website. It is only used until the admin saves
 // something: stored content is merged on top of this (see lib/store.js).
 
+import { META_DESCRIPTION, META_TITLE, seoDefaults } from './seoDefaults.js';
+
 export const defaultContent = {
   site: {
     name: 'MOD LIVING',
@@ -14,9 +16,8 @@ export const defaultContent = {
     logo: '/uploads/logo-600.png',
     logoLight: '/uploads/logo-white-600.png',
     favicon: '/uploads/logo-300.png',
-    metaTitle: 'MOD LIVING — Modular Kitchens, Wardrobes & Interiors',
-    metaDescription:
-      'MOD LIVING designs and manufactures modular kitchens, wardrobes, bedrooms and living-space furniture. Style that hits home.',
+    metaTitle: META_TITLE,
+    metaDescription: META_DESCRIPTION,
     ogImage: '/uploads/og-image.jpg',
   },
 
@@ -186,4 +187,5 @@ export const defaultContent = {
     successText: 'We have received your details. Our team will review your enquiry and get in touch with you shortly.',
     categories: ['Modular Kitchen', 'Wardrobe', 'Bedroom Furniture', 'TV Unit / Living Space', 'Complete Interior', 'Not sure yet'],
   },
+  seo: seoDefaults,
 };

@@ -19,6 +19,8 @@ import {
 import Home from "./pages/Home";
 import Projects from "./pages/Projects";
 import Contact from "./pages/Contact";
+import Landing from "./pages/Landing";
+import { pageMeta } from "./utils/seo";
 import { SmartLink } from "./components/Media";
 import OfferPopup from "./components/OfferPopup";
 import { useContent } from "./context/ContentContext";
@@ -44,40 +46,23 @@ function setMeta(selector, create, value) {
   else el.content = value;
 }
 
-// Page title, description, share image and favicon come from the admin's site settings.
-function useHead(site) {
+// Page title, description, canonical address, share image and favicon. The server already sends the same tags in the
+// HTML for search engines; this keeps them right while visitors move between pages without a reload.
+function useHead(content, pathname) {
+  const { site } = content;
   useEffect(() => {
-    document.title = site.metaTitle || site.name;
-    const meta = (attr, name) => () =>
-      Object.assign(document.createElement("meta"), { [attr]: name });
-    setMeta(
-      'meta[name="description"]',
-      meta("name", "description"),
-      site.metaDescription || "",
-    );
-    setMeta(
-      'meta[property="og:title"]',
-      meta("property", "og:title"),
-      site.metaTitle || site.name,
-    );
-    setMeta(
-      'meta[property="og:description"]',
-      meta("property", "og:description"),
-      site.metaDescription || "",
-    );
-    if (site.ogImage)
-      setMeta(
-        'meta[property="og:image"]',
-        meta("property", "og:image"),
-        site.ogImage,
-      );
-    if (site.favicon)
-      setMeta(
-        'link[rel="icon"]',
-        () => Object.assign(document.createElement("link"), { rel: "icon" }),
-        site.favicon,
-      );
-  }, [site]);
+    const { title, description } = pageMeta(content, pathname);
+    document.title = title;
+    const meta = (attr, name) => () => Object.assign(document.createElement("meta"), { [attr]: name });
+    const url = window.location.origin + pathname;
+    setMeta('meta[name="description"]', meta("name", "description"), description);
+    setMeta('meta[property="og:title"]', meta("property", "og:title"), title);
+    setMeta('meta[property="og:description"]', meta("property", "og:description"), description);
+    setMeta('meta[property="og:url"]', meta("property", "og:url"), url);
+    setMeta('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" }), url);
+    if (site.ogImage) setMeta('meta[property="og:image"]', meta("property", "og:image"), site.ogImage);
+    if (site.favicon) setMeta('link[rel="icon"]', () => Object.assign(document.createElement("link"), { rel: "icon" }), site.favicon);
+  }, [content, pathname, site]);
 }
 
 // Light-background logo in the header, white-text version on the dark footer and in dark mode.
@@ -97,7 +82,8 @@ function Logo({ light = false }) {
 }
 
 function Layout() {
-  const { site, pages, nav, headerCta, footer, home } = useContent();
+  const content = useContent();
+  const { site, pages, nav, headerCta, footer, home } = content;
   const { pathname, hash } = useLocation();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -106,7 +92,7 @@ function Layout() {
   const dark = theme === "dark";
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  useHead(site);
+  useHead(content, pathname);
 
   // Go to the top on page change, or to the #section when one is given.
   useEffect(() => {
@@ -310,6 +296,14 @@ function Layout() {
               ))}
             </div>
           )}
+          {footer.showServices && (content.seo?.landing || []).some((l) => l.visible !== false) && (
+            <nav className="footer__col" aria-label="Explore">
+              <h3>Explore</h3>
+              {content.seo.landing.filter((l) => l.visible !== false).map((l) => (
+                <SmartLink key={l.slug} to={`/${l.slug}`}>{l.h1}</SmartLink>
+              ))}
+            </nav>
+          )}
           {footer.showContact !== false && <div className="footer__col">
             <h3>{footer.contactTitle}</h3>
             {footer.showPhone !== false && site.phone && !site.phoneHidden && (
@@ -363,6 +357,7 @@ export default function App() {
               pages.contact.enabled ? <Contact /> : <Navigate to="/" replace />
             }
           />
+          <Route path=":slug" element={<Landing />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

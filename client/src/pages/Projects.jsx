@@ -5,7 +5,7 @@ import { EASE, Reveal } from '../components/motion';
 import { useContent } from '../context/ContentContext';
 
 export default function Projects() {
-  const { projects, projectsPage: page } = useContent();
+  const { projects, projectsPage: page, site, seo } = useContent();
   const [filter, setFilter] = useState(page.allLabel);
   const shown = projects.filter((p) => p.visible !== false);
   // Filter buttons are built from the categories the admin used.
@@ -40,7 +40,7 @@ export default function Projects() {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.6, ease: EASE }}
                 >
-                  <div className="gallery__img"><Media src={p.photo} alt={p.title} /></div>
+                  <div className="gallery__img"><Media src={p.photo} alt={`${p.title}${p.category ? " – " + p.category : ""} by ${site.name}, ${seo?.city || "Ahmedabad"}`} /></div>
                   <figcaption><span>{p.category}</span>{p.title}</figcaption>
                 </motion.figure>
               ))}

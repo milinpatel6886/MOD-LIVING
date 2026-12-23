@@ -1,4 +1,5 @@
 import { defaultContent } from '../defaultContent.js';
+import { OLD_META_DESCRIPTION, OLD_META_TITLE } from '../seoDefaults.js';
 import { deepMerge, readJson, writeJson } from './store.js';
 
 export const CONTENT_KEYS = Object.keys(defaultContent);
@@ -9,6 +10,9 @@ const LEGACY = ['infoText', 'buttonLabel', 'successText'];
 export function getContent() {
   const content = deepMerge(structuredClone(defaultContent), readJson('content.json', {}));
   for (const k of LEGACY) if (/whatsapp|send enquiry|contact you soon/i.test(content.contact?.[k] || '')) content.contact[k] = defaultContent.contact[k];
+  // The first-version Google title/description did not mention Ahmedabad; move them to the new local-SEO text.
+  if (content.site?.metaTitle === OLD_META_TITLE) content.site.metaTitle = defaultContent.site.metaTitle;
+  if (content.site?.metaDescription === OLD_META_DESCRIPTION) content.site.metaDescription = defaultContent.site.metaDescription;
   return content;
 }
 

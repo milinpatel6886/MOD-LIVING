@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CalendarCheck, ExternalLink, FolderOpen, Image as ImageIcon, Inbox, Layers, Mail, Users, Wallet } from '../icons';
+import { ArrowUpRight, CalendarCheck, ExternalLink, FolderOpen, Image as ImageIcon, Inbox, Layers, Mail, Search, Users, Wallet } from '../icons';
 import { api } from '../api';
 import { useAdmin } from '../context';
 import { SkDashboard } from '../components/Skeleton';
@@ -12,6 +12,25 @@ const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 };
+
+// What is still missing for strong Google / AI-search results. Placeholder texts like "[Phone number — to be provided]" count as missing.
+const filled = (v) => Boolean(String(v ?? '').trim()) && !/^\[.*\]$/.test(String(v).trim());
+function seoChecks(content) {
+  const site = content?.site || {};
+  const seo = content?.seo || {};
+  const live = (seo.landing || []).filter((l) => l.visible !== false);
+  return [
+    { ok: filled(site.phone), label: 'Phone number', to: '/site' },
+    { ok: filled(site.email), label: 'Email', to: '/site' },
+    { ok: filled(site.address), label: 'Showroom address', to: '/site' },
+    { ok: filled(seo.googleBusinessUrl), label: 'Google Business Profile link', to: '/seo' },
+    { ok: (seo.social || []).filter(filled).length > 0, label: 'Instagram / Facebook links', to: '/seo' },
+    { ok: filled(seo.latitude) && filled(seo.longitude), label: 'Map coordinates', to: '/seo' },
+    { ok: (seo.faqs || []).filter((f) => filled(f.q) && filled(f.a)).length >= 8, label: 'At least 8 FAQ answers', to: '/seo' },
+    { ok: live.length >= 3, label: 'At least 3 service pages', to: '/seo' },
+    { ok: filled(site.ogImage), label: 'Share image', to: '/site' },
+  ];
+}
 
 export default function Dashboard() {
   const { content } = useAdmin();
@@ -122,6 +141,21 @@ export default function Dashboard() {
           <div className="tiles">
             {actions.map(({ to, icon: Icon, label }) => <Link key={label} to={to} className="tile"><Icon size={20} />{label}</Link>)}
           </div>
+        </section>
+        <section className="card">
+          {(() => {
+            const checks = seoChecks(content);
+            const done = checks.filter((x) => x.ok).length;
+            return (
+              <>
+                <div className="panel__head"><h2>Google & AI search</h2><Link to="/seo" className="link">Open SEO <Search size={12} style={{ verticalAlign: '-1px' }} /></Link></div>
+                <p className="muted small" style={{ margin: '0 0 .8rem' }}>{done} of {checks.length} ready. The more of these you complete, the more likely Google, ChatGPT, Gemini and Perplexity are to recommend you for Ahmedabad searches.</p>
+                <div className="page-chips">
+                  {checks.map((x) => <Link key={x.label} to={x.to} className={`st ${x.ok ? 'st--present' : 'st--off'}`}>{x.ok ? '✓' : '○'} {x.label}</Link>)}
+                </div>
+              </>
+            );
+          })()}
         </section>
         <section className="card">
           <div className="panel__head"><h2>Website status</h2><a href={SITE_URL} target="_blank" rel="noreferrer" className="link">Open website <ExternalLink size={12} style={{ verticalAlign: '-1px' }} /></a></div>

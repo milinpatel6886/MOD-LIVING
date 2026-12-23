@@ -132,7 +132,7 @@ function CtaBackground({ images }) {
 }
 
 export default function Home() {
-  const { home, projects } = useContent();
+  const { home, projects, site, seo } = useContent();
   const { hero, features, services, about, projects: work, cta } = home;
   const latest = projects.filter((p) => p.visible !== false).slice(0, Number(work.count) || 6);
 
@@ -165,7 +165,7 @@ export default function Home() {
               {services.items.map((c, i) => (
                 <Item key={c.id || i} className={`card-wrap ${i % 2 ? 'is-down' : 'is-up'}`}>
                   <SmartLink to={services.cardLink} className="card">
-                    <Media src={c.photo} alt={c.name} />
+                    <Media src={c.photo} alt={`${c.name} in ${seo?.city || "Ahmedabad"} – ${site.name}`} />
                     <div className="card__text">
                       <h3>{c.name}</h3>
                       <p>{c.text}</p>
@@ -217,7 +217,7 @@ export default function Home() {
             <Stagger className="gallery" gap={0.1}>
               {latest.map((p) => (
                 <Item as="figure" key={p.id}>
-                  <div className="gallery__img"><Media src={p.photo} alt={p.title} /></div>
+                  <div className="gallery__img"><Media src={p.photo} alt={`${p.title}${p.category ? " – " + p.category : ""} by ${site.name}, ${seo?.city || "Ahmedabad"}`} /></div>
                   <figcaption><span>{p.category}</span>{p.title}</figcaption>
                 </Item>
               ))}
