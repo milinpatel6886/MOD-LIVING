@@ -37,7 +37,7 @@ export default function Login() {
         <img src={asset("/uploads/logo-white-600.png")} alt="MOD LIVING" className="auth__logo" />
         <div className="auth__pitch">
           <h2>Run your whole business from <em>one place.</em></h2>
-          <p>The control room for MOD LIVING. Manage the website, your team and your customers without touching any code.</p>
+          <p>The control room for MOD LIVING. Manage the website, your team and your customers.</p>
           <ul className="auth__feats">
             {FEATURES.map(({ icon: Icon, text }) => <li key={text}><Icon size={18} />{text}</li>)}
           </ul>
