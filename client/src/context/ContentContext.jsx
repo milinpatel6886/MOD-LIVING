@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import Spinner from '../components/Spinner';
+import PageSkeleton from '../components/Skeleton';
 import { apiUrl, withApiAssets } from '../utils/api';
 
 const CACHE_KEY = 'modliving:content';
@@ -16,7 +16,7 @@ const readCache = () => {
 };
 
 // Everything the website shows (text, images, menus, pages on/off, the offer banner) comes
-// from the admin panel through /api/content. A spinner is shown until the server answers, so
+// from the admin panel through /api/content. A skeleton of the page is shown until the server answers, so
 // visitors never see out-of-date text. The last copy is only a fallback if the server is down.
 export function ContentProvider({ children }) {
   const [content, setContent] = useState(null);
@@ -54,16 +54,11 @@ export function ContentProvider({ children }) {
   }, [ready, load]);
 
   if (!content) {
+    if (!failed) return <PageSkeleton cached={readCache()} />;
     return (
       <div className="boot">
-        {failed ? (
-          <>
-            <p>The website could not be loaded.</p>
-            <button className="btn" onClick={load}>Try again</button>
-          </>
-        ) : (
-          <Spinner size={52} />
-        )}
+        <p>The website could not be loaded.</p>
+        <button className="btn" onClick={load}>Try again</button>
       </div>
     );
   }

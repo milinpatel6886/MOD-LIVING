@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { CalendarCheck, CheckCircle2, ChevronRight, ExternalLink, FolderOpen, Home, Image as ImageIcon, Inbox, Layers, LayoutDashboard, Wrench, Info, ChevronDown, LogOut, Mail, Menu, Moon, Search, Settings, Sun, Tag, UserCog, Users, PanelTop, PanelBottom, X, XCircle } from './icons';
 import { GlobalSpinner, Spinner } from './components/Spinner';
@@ -19,6 +19,7 @@ import Leaves from './pages/hr/Leaves';
 import Monthly from './pages/hr/Monthly';
 import Salary from './pages/hr/Salary';
 import { useTheme } from './theme';
+import { mask } from './urlMask';
 import { aboutPage, contactPage, footerPage, headerPage, homeBannerPage, menuPage, servicesPage, offerPage, projectsPage, seoPage, sitePage } from './schemas';
 import { asset } from './apiBase';
 
@@ -187,9 +188,17 @@ function Routed() {
   );
 }
 
+// Keeps the address bar showing /admin/?p=<code> instead of the page name (see urlMask.js).
+function UrlMask() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => mask(pathname), [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <UrlMask />
       <AdminProvider>
         <ConfirmProvider>
           <Routed />

@@ -15,7 +15,7 @@ export const defaultContent = {
     whatsapp: '',
     logo: '/uploads/logo-600.png',
     logoLight: '/uploads/logo-white-600.png',
-    favicon: '/uploads/logo-300.png',
+    favicon: '', // empty = the square MOD LIVING icon that ships with the site
     metaTitle: META_TITLE,
     metaDescription: META_DESCRIPTION,
     ogImage: '/uploads/og-image.jpg',

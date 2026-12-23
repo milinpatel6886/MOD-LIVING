@@ -35,7 +35,7 @@ export const sitePage = {
             fields: [
               media('logo', 'Logo (for light background, header)', 'image', undefined, true),
               media('logoLight', 'Logo (white, for dark footer)', 'image', undefined, true),
-              media('favicon', 'Browser tab icon', 'image', undefined, true),
+              media('favicon', 'Browser tab icon (optional)', 'image', 'Leave empty to use the square MOD LIVING icon. Only upload a square image (at least 512×512) if you want to change it.', true),
             ],
           },
           {

@@ -61,7 +61,8 @@ function useHead(content, pathname) {
     setMeta('meta[property="og:url"]', meta("property", "og:url"), url);
     setMeta('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" }), url);
     if (site.ogImage) setMeta('meta[property="og:image"]', meta("property", "og:image"), site.ogImage);
-    if (site.favicon) setMeta('link[rel="icon"]', () => Object.assign(document.createElement("link"), { rel: "icon" }), site.favicon);
+    // (the old default was the wide logo, which is unreadable as a tab icon: keep the square brand icon unless a different one was chosen)
+    if (site.favicon && site.favicon !== "/uploads/logo-300.png") setMeta('link[rel="icon"]', () => Object.assign(document.createElement("link"), { rel: "icon" }), site.favicon);
   }, [content, pathname, site]);
 }
 
