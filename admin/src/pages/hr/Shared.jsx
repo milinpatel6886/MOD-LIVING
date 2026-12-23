@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '../../icons';
 import { CATEGORIES, STATUS } from './util';
 
 const TABS = [
@@ -75,6 +75,29 @@ export function AttendanceEditor({ record, onChange, paidLeaveLeft }) {
           {status === 'leave' && record.leaveType === 'paid' && paidLeaveLeft === 0 && <p className="help att__warn">Paid leave quota is over for this month — this day will be unpaid.</p>}
         </div>
       )}
+    </div>
+  );
+}
+
+// Page numbers with previous / next. Renders nothing when everything fits on one page.
+export function Pager({ page, pages, onPage, total, size }) {
+  if (pages <= 1) return null;
+  const from = page * size + 1;
+  const to = Math.min(total, (page + 1) * size);
+  const nums = [...new Set([0, page - 1, page, page + 1, pages - 1])].filter((n) => n >= 0 && n < pages).sort((a, b) => a - b);
+  return (
+    <div className="pager">
+      <span className="pager__info">{from}–{to} of {total}</span>
+      <div className="pager__nav">
+        <button type="button" className="icon-btn" onClick={() => onPage(page - 1)} disabled={page === 0} aria-label="Previous page"><ChevronLeft size={16} /></button>
+        {nums.map((n, i) => (
+          <span key={n} className="pager__num">
+            {i > 0 && n - nums[i - 1] > 1 && <em>…</em>}
+            <button type="button" className={n === page ? 'is-on' : ''} onClick={() => onPage(n)} aria-current={n === page ? 'page' : undefined}>{n + 1}</button>
+          </span>
+        ))}
+        <button type="button" className="icon-btn" onClick={() => onPage(page + 1)} disabled={page >= pages - 1} aria-label="Next page"><ChevronRight size={16} /></button>
+      </div>
     </div>
   );
 }

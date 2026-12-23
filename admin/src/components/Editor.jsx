@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Save, Undo2 } from 'lucide-react';
+import { Save, Undo2 } from '../icons';
 import { api } from '../api';
 import { useAdmin } from '../context';
 import { Field } from './SchemaForm';

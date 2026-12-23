@@ -1,17 +1,21 @@
 import { useState } from 'react';
-import { Copy, Trash2 } from 'lucide-react';
+import { Copy, Trash2 } from '../icons';
 import { api } from '../api';
 import { Thumb, Uploader, formatSize, useMediaList } from '../components/media';
 import { useAdmin } from '../context';
+import { useConfirm } from '../components/Confirm';
+import { SkMedia, lastCount, useRemember } from '../components/Skeleton';
 
 export default function MediaLibrary() {
   const { notify } = useAdmin();
+  const confirm = useConfirm();
   const [files, reload] = useMediaList();
   const [filter, setFilter] = useState('all');
+  useRemember('media', files);
   const list = (files || []).filter((f) => filter === 'all' || f.type === filter);
 
   const remove = async (f) => {
-    if (!window.confirm(`Delete "${f.name}"? If the website uses it, that spot will go blank.`)) return;
+    if (!(await confirm({ title: `Delete "${f.name}"?`, message: "If the website uses this file, that spot will go blank." }))) return;
     try {
       await api.deleteMedia(f.name);
       notify('File deleted');
@@ -42,7 +46,7 @@ export default function MediaLibrary() {
           <button type="button" key={f} className={filter === f ? 'is-on' : ''} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : f === 'image' ? 'Photos' : 'Videos'}</button>
         ))}
       </div>
-      {!files && <p className="muted">Loading…</p>}
+      {!files && <SkMedia n={lastCount('media', 6, 12)} />}
       {files && list.length === 0 && <p className="muted">No files yet.</p>}
       <div className="media-grid media-grid--lg">
         {list.map((f) => (

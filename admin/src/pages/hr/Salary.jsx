@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Check, Download, Printer, Undo2 } from 'lucide-react';
+import { AlertTriangle, Check, Download, Printer, Undo2 } from '../../icons';
 import { api } from '../../api';
 import { useAdmin } from '../../context';
 import { HrHeader, Stepper } from './Shared';
+import { SkStats, SkTable } from '../../components/Skeleton';
 import { days, downloadCsv, money, monthLabel, monthOf, shiftMonth, todayStr } from './util';
 
 // Number box that saves when you leave it.
@@ -55,7 +56,7 @@ export default function Salary() {
           <AlertTriangle size={16} /> {pending} working day{pending > 1 ? 's are' : ' is'} not marked yet. {data.unmarkedPolicy === 'present' ? 'They are counted as present.' : 'They are counted as unpaid until you mark them.'} (Change this rule in Holidays & Rules.)
         </p>
       )}
-      {!data && <p className="muted">Loading…</p>}
+      {!data && <><SkStats n={4} /><SkTable rows={4} cols={8} /></>}
       {data && rows.length === 0 && <div className="card empty-state"><p><strong>No employees for {monthLabel(month)}.</strong></p><p className="muted">Add employees first, then mark their attendance.</p></div>}
       {rows.length > 0 && (
         <>

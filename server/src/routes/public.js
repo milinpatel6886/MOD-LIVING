@@ -27,10 +27,15 @@ router.post('/leads', leadLimiter, (req, res) => {
     id: crypto.randomUUID(),
     name: clean(b.name, 120),
     phone: clean(b.phone, 30),
+    email: clean(b.email, 160),
     city: clean(b.city, 120),
     category: clean(b.category, 120),
     message: clean(b.message, 2000),
     status: 'new',
+    interest: '',
+    followUpDate: '',
+    notes: [],
+    source: 'Website form',
     createdAt: new Date().toISOString(),
   };
   if (lead.name.length < 2 || lead.phone.replace(/\D/g, '').length < 8) {

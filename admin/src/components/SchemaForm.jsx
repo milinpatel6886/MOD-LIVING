@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Copy, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Copy, Plus, Trash2 } from '../icons';
 import { MediaField, Thumb } from './media';
+import { useConfirm } from './Confirm';
 
 // Renders editable fields from a plain description (see schemas.js).
 // Types: text, textarea, number, toggle, select, media, strings, list, section, group.
@@ -32,7 +33,22 @@ export function Fields({ fields, value, onChange }) {
       {fields.map((f, i) =>
         f.type === 'group'
           ? <Field key={i} spec={f} value={value} onChange={onChange} />
-          : <Field key={f.key} spec={f} value={value?.[f.key]} onChange={set(f.key)} />)}
+          : f.hideable
+            ? <Hideable key={f.key} spec={f} value={value} onChange={onChange} />
+            : <Field key={f.key} spec={f} value={value?.[f.key]} onChange={set(f.key)} />)}
+    </div>
+  );
+}
+
+// A field the admin can switch off without deleting its text: the website then simply does not show it.
+function Hideable({ spec, value, onChange }) {
+  const off = Boolean(value?.[spec.key + 'Hidden']);
+  return (
+    <div className={`field hideable ${spec.half ? 'field--half' : ''} ${off ? 'is-off' : ''}`}>
+      <div className="hideable__bar">
+        <Toggle checked={!off} onChange={(on) => onChange({ ...value, [spec.key + 'Hidden']: !on })} label={off ? 'Hidden on website' : 'Shown on website'} />
+      </div>
+      <div className="hideable__body"><Field spec={{ ...spec, half: false, hideable: false }} value={value?.[spec.key]} onChange={(v) => onChange({ ...value, [spec.key]: v })} /></div>
     </div>
   );
 }
@@ -106,7 +122,7 @@ export function Field({ spec, value, onChange }) {
 
 // A card for one part of the website, optionally with a "show this section" switch.
 export function Section({ spec, value, onChange }) {
-  const [open, setOpen] = useState(spec.open !== false);
+  const [open, setOpen] = useState(false); // every card starts closed; the admin opens what they need
   const toggleKey = spec.toggleKey;
   const hidden = toggleKey && value[toggleKey] === false;
   if (!spec.title) return <div className="stack"><Fields fields={spec.fields} value={value} onChange={onChange} /></div>;
@@ -147,6 +163,7 @@ function Strings({ spec, value, onChange }) {
 const newId = () => Math.random().toString(36).slice(2, 8);
 
 function List({ spec, value, onChange }) {
+  const confirm = useConfirm();
   const [open, setOpen] = useState(() => new Set());
   const toggle = (i) => setOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; });
   const move = (i, d) => {
@@ -167,8 +184,8 @@ function List({ spec, value, onChange }) {
     onChange([...value.slice(0, i + 1), copy, ...value.slice(i + 1)]);
     setOpen(new Set());
   };
-  const remove = (i) => {
-    if (!window.confirm('Remove this item?')) return;
+  const remove = async (i) => {
+    if (!(await confirm({ title: 'Remove this item?', message: 'It disappears from the website after you save.', confirmLabel: 'Remove' }))) return;
     onChange(value.filter((_, n) => n !== i));
     setOpen(new Set());
   };

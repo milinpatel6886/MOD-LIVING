@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download } from '../../icons';
 import { api } from '../../api';
 import { useAdmin } from '../../context';
 import { HrHeader, StatusBadge } from './Shared';
+import { SkTable } from '../../components/Skeleton';
 import { dateLabel, downloadCsv, todayStr, useEmployees } from './util';
 
 export default function Leaves() {
@@ -59,7 +60,7 @@ export default function Leaves() {
         <button type="button" className="btn" onClick={exportCsv} disabled={!list.length}><Download size={16} /> Export CSV</button>
       </div>
 
-      {!records && <p className="muted">Loading…</p>}
+      {!records && <><SkTable rows={3} cols={6} /><div style={{ height: 16 }} /><SkTable rows={5} cols={5} /></>}
       {records && summary.length > 0 && (
         <div className="table-wrap card card--flush spaced">
           <table className="table">

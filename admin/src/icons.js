@@ -1,0 +1,20 @@
+// One place that maps the admin's icon names to the Phosphor icon set (react-icons).
+export {
+  PiCalendarCheck as CalendarCheck, PiCheckCircle as CheckCircle2, PiCaretRight as ChevronRight, PiCaretLeft as ChevronLeft,
+  PiCaretDown as ChevronDown, PiArrowSquareOut as ExternalLink, PiFolderOpen as FolderOpen, PiHouse as Home, PiImage as Image,
+  PiTray as Inbox, PiStack as Layers, PiSquaresFour as LayoutDashboard, PiSignOut as LogOut, PiEnvelopeSimple as Mail,
+  PiList as Menu, PiMoon as Moon, PiSun as Sun, PiGear as Settings, PiTag as Tag, PiUserGear as UserCog, PiX as X,
+  PiXCircle as XCircle, PiFloppyDisk as Save, PiArrowCounterClockwise as Undo2, PiArrowCounterClockwise as RotateCcw,
+  PiCheck as Check, PiFilmStrip as Film, PiTrash as Trash2, PiUploadSimple as Upload, PiArrowDown as ArrowDown,
+  PiArrowUp as ArrowUp, PiCopy as Copy, PiPlus as Plus, PiCircle as Circle, PiDatabase as Database, PiKey as KeyRound,
+  PiShieldCheck as ShieldCheck, PiUsers as Users, PiArrowUpRight as ArrowUpRight, PiWallet as Wallet, PiChecks as CheckCheck,
+  PiPencilSimple as Pencil, PiMagnifyingGlass as Search, PiCalendarDots as CalendarDays, PiCalendarX as CalendarOff,
+  PiInfo as Info, PiSparkle as Sparkles, PiDownloadSimple as Download, PiWarning as AlertTriangle, PiPrinter as Printer,
+  PiWhatsappLogo as WhatsApp, PiChatCircleDots as MessageCircle, PiPhone as Phone, PiEye as Eye, PiEyeSlash as EyeOff,
+  PiGlobe as Globe, PiLock as Lock, PiSignIn as LogIn, PiUser as User, PiUserCircle as UserCircle, PiNotePencil as Note,
+  PiClock as Clock, PiFlag as Flag, PiPaperPlaneTilt as Send, PiBell as Bell, PiListChecks as ListChecks,
+  PiFunnel as Filter, PiCalendarBlank as Calendar, PiSlidersHorizontal as Sliders, PiEyeSlash as Hidden, PiPhoneCall as PhoneCall,
+  PiMapPin as MapPin, PiBriefcase as Briefcase, PiCurrencyInr as Rupee, PiArrowLeft as ArrowLeft, PiHandshake as Handshake,
+  PiStar as Star, PiFire as Fire, PiSnowflake as Cold, PiThermometerSimple as Warm, PiLayout as Layout, PiTextT as Text,
+  PiQuestion as Help, PiWrench as Wrench, PiAlignTopSimple as PanelTop, PiAlignBottomSimple as PanelBottom, PiChartLineUp as Chart, PiUserPlus as UserPlus, PiIdentificationCard as IdCard,
+} from 'react-icons/pi';

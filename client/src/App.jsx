@@ -7,8 +7,9 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
-import { ArrowRight, Mail, MapPin, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Moon, Phone, Sun } from "lucide-react";
 import {
+  AnimatePresence,
   MotionConfig,
   motion,
   useMotionValueEvent,
@@ -21,11 +22,16 @@ import Contact from "./pages/Contact";
 import { SmartLink } from "./components/Media";
 import OfferPopup from "./components/OfferPopup";
 import { useContent } from "./context/ContentContext";
+import { useTheme } from "./context/ThemeContext";
+import { EASE } from "./components/motion";
 
 // A link such as "/projects" or "/contact#form" belongs to a page that the admin can switch off.
-const isLinkOn = (pages, to = "") => {
-  const key = to.split(/[#?]/)[0].replace(/^\//, "");
-  return !key || !pages[key] || pages[key].enabled;
+const isLinkOn = (pages, to = "", home = {}) => {
+  const [path, hash] = to.split("#");
+  const key = path.split("?")[0].replace(/^\//, "");
+  // "/#services" and "/#about" are sections of the Home page: they follow that section's switch.
+  if (!key) return !hash || home[hash]?.visible !== false;
+  return !pages[key] || pages[key].enabled;
 };
 
 function setMeta(selector, create, value) {
@@ -74,10 +80,11 @@ function useHead(site) {
   }, [site]);
 }
 
-// Light-background logo in the header, white-text version on the dark footer.
+// Light-background logo in the header, white-text version on the dark footer and in dark mode.
 function Logo({ light = false }) {
   const { site } = useContent();
-  const src = (light && site.logoLight) || site.logo;
+  const { theme } = useTheme();
+  const src = ((light || theme === "dark") && site.logoLight) || site.logo;
   return (
     <Link to="/" className="logo" aria-label={`${site.name} — home`}>
       {src ? (
@@ -95,6 +102,8 @@ function Layout() {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { theme, toggle: toggleTheme } = useTheme();
+  const dark = theme === "dark";
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   useHead(site);
@@ -116,6 +125,22 @@ function Layout() {
     return () => clearTimeout(t);
   }, [pathname, hash]);
 
+  // While the full-screen menu is open: freeze page scroll, close on Esc or when the screen grows to desktop.
+  useEffect(() => {
+    if (!open) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const onResize = () => window.innerWidth > 900 && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open]);
+
   // Header hides while scrolling down and returns on scroll up.
   useMotionValueEvent(scrollY, "change", (y) => {
     setScrolled(y > 40);
@@ -129,21 +154,21 @@ function Layout() {
         ? pathname === "/" && hash === to.slice(1)
         : pathname === to;
 
-  const on = (l) => isLinkOn(pages, l.to);
+  const on = (l) => isLinkOn(pages, l.to, home);
   const headerLinks = nav.filter((l) => l.header && on(l));
   const footerLinks = nav.filter((l) => l.footer && on(l));
-  const showCta = headerCta.visible && isLinkOn(pages, headerCta.to);
+  const showCta = headerCta.visible && isLinkOn(pages, headerCta.to, home);
   const services = home.services.items;
 
   return (
     <>
       <motion.div className="progress" style={{ scaleX: progress }} />
       <header
-        className={`header ${scrolled ? "is-scrolled" : ""} ${hidden ? "is-hidden" : ""}`}
+        className={`header ${scrolled ? "is-scrolled" : ""} ${hidden ? "is-hidden" : ""} ${open ? "menu-open" : ""}`}
       >
         <div className="container header__bar">
           <Logo />
-          <nav className={`nav ${open ? "is-open" : ""}`} aria-label="Main">
+          <nav className="nav" aria-label="Main">
             {headerLinks.map((l) => (
               <SmartLink
                 key={l.id}
@@ -153,26 +178,99 @@ function Layout() {
                 {l.label}
               </SmartLink>
             ))}
+          </nav>
+          <div className="header__actions">
+            {headerCta.showThemeToggle !== false && <button
+              type="button"
+              className="theme-btn"
+              onClick={toggleTheme}
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+              title={dark ? "Light mode" : "Dark mode"}
+            >
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>}
             {showCta && (
-              <SmartLink to={headerCta.to} className="nav__cta-mobile">
+              <SmartLink to={headerCta.to} className="btn header__cta">
                 {headerCta.label}
               </SmartLink>
             )}
-          </nav>
-          {showCta && (
-            <SmartLink to={headerCta.to} className="btn header__cta">
-              {headerCta.label}
-            </SmartLink>
-          )}
-          <button
-            className="menu-btn"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            {open ? <X size={24} /> : <Menu size={24} />}
-          </button>
+            <button
+              type="button"
+              className={`menu-btn ${open ? "is-open" : ""}`}
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+            >
+              <span className="burger" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </button>
+          </div>
         </div>
       </header>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            className="mnav"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)", transition: { duration: 0.45, ease: EASE } }}
+            transition={{ duration: 0.7, ease: EASE }}
+          >
+            <nav className="mnav__links" aria-label="Main">
+              {headerLinks.map((l, i) => (
+                <motion.div
+                  key={l.id}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0, transition: { delay: 0.2 + i * 0.07, duration: 0.75, ease: EASE } }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                >
+                  <SmartLink
+                    to={l.to}
+                    className={`mnav__link ${isActive(l.to) ? "active" : ""}`}
+                    onClick={() => setOpen(false)}
+                  >
+                    <span className="mnav__num">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="mnav__label">{l.label}</span>
+                    <ArrowUpRight size={22} className="mnav__arrow" />
+                  </SmartLink>
+                </motion.div>
+              ))}
+            </nav>
+            <motion.div
+              className="mnav__foot"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: 0.25 + headerLinks.length * 0.07, duration: 0.75, ease: EASE } }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            >
+              {showCta && (
+                <SmartLink to={headerCta.to} className="btn mnav__cta" onClick={() => setOpen(false)}>
+                  {headerCta.label} <ArrowRight size={18} />
+                </SmartLink>
+              )}
+              <div className="mnav__meta">
+                {site.phone && (
+                  <a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>
+                    <Phone size={16} /> {site.phone}
+                  </a>
+                )}
+                {site.email && (
+                  <a href={`mailto:${site.email}`}>
+                    <Mail size={16} /> {site.email}
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <motion.main
         key={pathname}
         initial={{ opacity: 0, y: 20 }}
@@ -185,51 +283,51 @@ function Layout() {
         <div className="container footer__grid">
           <div className="footer__brand">
             <Logo light />
-            <p>
+            {footer.showAbout !== false && <p>
               {site.tagline}. {footer.about}
-            </p>
-            {footer.buttonVisible && isLinkOn(pages, footer.buttonTo) && (
+            </p>}
+            {footer.buttonVisible && isLinkOn(pages, footer.buttonTo, home) && (
               <SmartLink to={footer.buttonTo} className="footer__btn">
                 {footer.buttonLabel} <ArrowRight size={16} />
               </SmartLink>
             )}
           </div>
-          <nav className="footer__col" aria-label="Quick links">
+          {footer.showQuickLinks !== false && footerLinks.length > 0 && <nav className="footer__col" aria-label="Quick links">
             <h3>{footer.quickLinksTitle}</h3>
             {footerLinks.map((l) => (
               <SmartLink key={l.id} to={l.to}>
                 {l.label}
               </SmartLink>
             ))}
-          </nav>
-          {footer.showServices && services.length > 0 && (
+          </nav>}
+          {footer.showServices && home.services.visible !== false && services.length > 0 && (
             <div className="footer__col">
               <h3>{footer.servicesTitle}</h3>
-              {services.map((c) => (
+              {services.slice(0, Number(footer.servicesLimit) > 0 ? Number(footer.servicesLimit) : undefined).map((c) => (
                 <SmartLink key={c.id} to={home.services.cardLink}>
                   {c.name}
                 </SmartLink>
               ))}
             </div>
           )}
-          <div className="footer__col">
+          {footer.showContact !== false && <div className="footer__col">
             <h3>{footer.contactTitle}</h3>
-            {site.phone && (
+            {footer.showPhone !== false && site.phone && !site.phoneHidden && (
               <p>
                 <Phone size={16} /> {site.phone}
               </p>
             )}
-            {site.email && (
+            {footer.showEmail !== false && site.email && !site.emailHidden && (
               <p>
                 <Mail size={16} /> {site.email}
               </p>
             )}
-            {site.address && (
+            {footer.showAddress !== false && site.address && !site.addressHidden && (
               <p>
                 <MapPin size={16} /> {site.address}
               </p>
             )}
-          </div>
+          </div>}
         </div>
         <div className="footer__bottom">
           <div className="container">

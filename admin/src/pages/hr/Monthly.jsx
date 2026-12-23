@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, X } from 'lucide-react';
+import { Download, X } from '../../icons';
 import { api } from '../../api';
 import { useAdmin } from '../../context';
+import { SkTable, lastCount, useRemember } from '../../components/Skeleton';
 import { AttendanceEditor, HrHeader, Stepper } from './Shared';
 import { STATUS, dateLabel, daysInMonth, downloadCsv, monthLabel, monthOf, offReason, shiftMonth, todayStr, useEmployees, useHolidays, weekdayOf, WEEKDAYS } from './util';
 
@@ -20,6 +21,7 @@ export default function Monthly() {
   }, [month, notify]);
   useEffect(() => { setRecords({}); load(); }, [load]);
 
+  useRemember('monthly', employees);
   const total = daysInMonth(month);
   const dates = useMemo(() => Array.from({ length: total }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`), [month, total]);
   const list = (employees || []).filter((e) => (e.status === 'active' || dates.some((d) => records[`${e.id}|${d}`])) && (!e.joiningDate || e.joiningDate.slice(0, 7) <= month));
@@ -56,7 +58,7 @@ export default function Monthly() {
         <span><i className="dot dot--off" /> Off / holiday</span>
         <span><i className="dot dot--none" /> Not marked</span>
       </div>
-      {!employees && <p className="muted">Loading…</p>}
+      {!employees && <SkTable rows={lastCount('monthly', 4, 10)} cols={9} />}
       {employees && list.length === 0 && <div className="card empty-state"><p><strong>No employees for this month.</strong></p></div>}
       {list.length > 0 && (
         <div className="table-wrap card card--flush">

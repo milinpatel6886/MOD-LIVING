@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import Spinner from '../components/Spinner';
+import { apiUrl, withApiAssets } from '../utils/api';
 
 const CACHE_KEY = 'modliving:content';
 const ContentContext = createContext(null);
@@ -23,9 +24,10 @@ export function ContentProvider({ children }) {
 
   const load = useCallback(() => {
     setFailed(false);
-    fetch('/api/content', { cache: 'no-store' })
+    fetch(apiUrl('/api/content'), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-      .then((data) => {
+      .then((raw) => {
+        const data = withApiAssets(raw);
         setContent(data);
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify(data));

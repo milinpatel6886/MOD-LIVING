@@ -41,3 +41,34 @@ code { font-size: .85em; background: var(--chip); padding: .1rem .35rem; border-
 .note-card svg { flex: none; color: var(--accent); margin-top: .1rem; }
 .kpi-icon { background: var(--grad-accent); }
 .profile .chips, .mini .chips { gap: .3rem; }
+
+/* ───────── Account page (professional layout) ───────── */
+.acc-hero { border-radius: 20px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 1.3rem; }
+.acc-hero__cover { height: 110px; background: radial-gradient(420px 160px at 12% 0, rgba(238, 42, 47, .55), transparent 70%), radial-gradient(420px 180px at 55% 0, rgba(20, 184, 63, .4), transparent 70%), radial-gradient(460px 180px at 100% 0, rgba(33, 71, 245, .6), transparent 70%), #0b0d14; }
+.acc-hero__body { display: flex; align-items: flex-end; gap: 1.4rem; flex-wrap: wrap; padding: 0 1.8rem 1.5rem; }
+.avatar--xl { width: 92px; height: 92px; border-radius: 26px; font-size: 2.3rem; margin-top: -46px; border: 4px solid var(--panel); box-shadow: var(--shadow); flex: none; }
+.acc-hero__who { flex: 1; min-width: 220px; padding-top: .9rem; }
+.acc-hero__who h1 { font-size: 1.5rem; font-weight: 800; }
+.acc-hero__who p { display: flex; align-items: center; gap: .4rem; color: var(--muted); margin-top: .25rem; font-size: .92rem; }
+.acc-hero__tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+.acc-hero__tags .st { display: inline-flex; align-items: center; gap: .3rem; }
+.acc-hero__stats { display: grid; grid-template-columns: repeat(4, minmax(78px, 1fr)); gap: .6rem; padding-top: 1rem; }
+.acc-hero__stats div { display: grid; gap: .1rem; padding: .7rem .9rem; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--line); }
+.acc-hero__stats svg { color: var(--accent); }
+.acc-hero__stats strong { font: 800 1.3rem/1.1 var(--display); }
+.acc-hero__stats span { font-size: .72rem; color: var(--muted); font-weight: 600; }
+
+.acc-card { padding: 1.3rem 1.4rem; display: grid; gap: 1rem; }
+.acc-card__head { display: flex; gap: .85rem; align-items: center; }
+.acc-card__head h2 { font-size: 1.02rem; font-weight: 700; }
+.acc-card__head p { color: var(--muted); font-size: .84rem; margin-top: .1rem; }
+.acc-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.acc-ico--bad { background: var(--bad-bg); color: var(--bad-ink); }
+.acc-card .field { grid-column: auto; }
+.pw { position: relative; display: flex; align-items: center; }
+.pw input { width: 100%; padding-right: 2.8rem; }
+.pw .icon-btn { position: absolute; right: 4px; width: 34px; height: 34px; }
+.acc-save { justify-self: start; height: 42px; padding: 0 1.4rem; }
+.acc-danger { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+.acc-card .checks { margin: 0; }
+@media (max-width: 900px) { .acc-hero__stats { grid-template-columns: repeat(2, 1fr); width: 100%; } .acc-hero__body { padding-inline: 1.2rem; } }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, CalendarOff, Info, Plus, Save, Sparkles, Trash2 } from 'lucide-react';
+import { CalendarDays, CalendarOff, Info, Plus, Save, Sparkles, Trash2 } from '../../icons';
 import { api } from '../../api';
 import { useAdmin } from '../../context';
 import { HrHeader } from './Shared';
+import { SkList } from '../../components/Skeleton';
 import { WEEKDAYS, dateLabel, todayStr, useEmployees } from './util';
 
 // Fixed-date holidays that can be added in one click (festival dates change every year, so add those by hand).
@@ -54,7 +55,7 @@ export default function HrSettings() {
   const upcoming = useMemo(() => (s ? s.holidays.filter((h) => h.date >= todayStr()) : []), [s]);
   const active = (employees || []).filter((e) => e.status === 'active');
 
-  if (!s) return <HrHeader title="Holidays & Rules"><p className="muted">Loading…</p></HrHeader>;
+  if (!s) return <HrHeader title="Holidays & Rules"><SkList n={3} tall={false} /></HrHeader>;
   const dirty = JSON.stringify(s) !== saved;
   const next = upcoming[0];
   const thisYear = s.holidays.filter((h) => h.date.startsWith(year)).length;

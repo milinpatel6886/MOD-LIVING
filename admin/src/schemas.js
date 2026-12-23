@@ -20,7 +20,7 @@ export const sitePage = {
       spec: {
         type: 'group',
         title: 'Business details',
-        description: 'Shown in the footer, contact page and WhatsApp message. The map is set on the Contact & Map page.',
+        description: 'Shown in the footer, contact page. The map is set on the Contact & Map page.',
         fields: [
           text('name', 'Business name', { half: true }),
           text('tagline', 'Tagline', { half: true }),
@@ -29,7 +29,6 @@ export const sitePage = {
           area('address', 'Showroom / registered address', { rows: 2 }),
           text('factoryLocation', 'Factory location', { half: true }),
           text('hours', 'Consultation hours', { half: true }),
-          text('whatsapp', 'WhatsApp number', { help: 'Digits only with country code, e.g. 919876543210. Contact form messages open on this number.' }),
           {
             type: 'group',
             title: 'Logo & icon',
@@ -54,67 +53,114 @@ export const sitePage = {
   ],
 };
 
+const navList = (where) => ({
+  key: 'nav',
+  spec: {
+    type: 'list',
+    label: where === 'header' ? 'Header menu links' : 'Footer quick links',
+    card: true,
+    help: where === 'header'
+      ? 'Switch a link on to show it in the top menu of the website. Use the arrows to change the order. (The same link list is used for the footer, so removing a link here removes it from both.)'
+      : 'Switch a link on to show it under Quick Links in the footer. Use the arrows to change the order. (The same link list is used for the header, so removing a link here removes it from both.)',
+    idKey: 'id',
+    addLabel: 'Add link',
+    itemTitle: (i) => `${i.label || 'New link'}  →  ${i.to}  ${i[where] ? '' : '(hidden)'}`,
+    newItem: () => ({ label: '', to: '/', header: where === 'header', footer: where === 'footer' }),
+    fields: [
+      text('label', 'Link text', { half: true }),
+      link('to', 'Goes to'),
+      { type: 'toggle', key: where, label: where === 'header' ? 'Show in header menu' : 'Show in footer' },
+    ],
+  },
+});
+
+const onOff = (key, title) => ({ type: 'section', key, title, toggleKey: 'enabled', toggleLabel: 'Page is live', fields: [], open: false });
+const secOff = (key, title) => ({ type: 'section', key, title, toggleKey: 'visible', toggleLabel: 'Show on website', fields: [], open: false });
+
 export const menuPage = {
-  title: 'Pages & Menu',
-  description: 'Switch whole pages on or off, and control the menu and footer links.',
+  title: 'All Pages — On / Off',
+  description: 'Every page and section of the website in one list. Switch one off and it disappears from the header, the footer and the page itself. To edit the content of a page, open it from the Pages menu on the left.',
   parts: [
     {
       key: 'pages',
-      spec: {
-        type: 'group',
-        title: 'Pages',
-        description: 'A page that is switched off disappears from the menus and its address goes back to the Home page. The Home page is always on.',
-        fields: [
-          { type: 'section', key: 'projects', title: 'Projects page', toggleKey: 'enabled', toggleLabel: 'Page is live', fields: [], open: false },
-          { type: 'section', key: 'contact', title: 'Contact page', toggleKey: 'enabled', toggleLabel: 'Page is live', fields: [], open: false },
-        ],
-      },
+      spec: { type: 'group', title: 'Pages', description: 'The Home page is always on.', fields: [onOff('projects', 'Projects page'), onOff('contact', 'Contact page')] },
     },
     {
-      key: 'nav',
+      key: 'home',
       spec: {
-        type: 'list',
-        label: 'Menu links',
-        card: true,
-        help: 'Links shown in the website header and footer. Use the arrows to change the order.',
-        idKey: 'id',
-        addLabel: 'Add link',
-        itemTitle: (i) => `${i.label || 'New link'}  →  ${i.to}`,
-        newItem: () => ({ label: '', to: '/', header: true, footer: true }),
-        fields: [
-          text('label', 'Link text', { half: true }),
-          link('to', 'Goes to'),
-          { type: 'toggle', key: 'header', label: 'Show in header menu' },
-          { type: 'toggle', key: 'footer', label: 'Show in footer' },
-        ],
+        type: 'group',
+        title: 'Sections of the Home page',
+        description: 'Services and About are sections on the Home page, so their menu links (/#services, /#about) go away too when you switch them off.',
+        fields: [secOff('hero', 'Top banner (hero)'), secOff('features', 'Feature strip'), secOff('services', 'Services — What we make'), secOff('about', 'About us'), secOff('projects', 'Latest projects'), secOff('cta', 'Bottom call-to-action banner')],
       },
     },
+  ],
+};
+
+export const headerPage = {
+  title: 'Header',
+  description: 'The top bar of your website: which links show, in what order, the button and the dark / light switch.',
+  parts: [
+    navList('header'),
     {
       key: 'headerCta',
       spec: {
         type: 'group',
-        title: 'Header button',
-        fields: [{ type: 'toggle', key: 'visible', label: 'Show button in header' }, text('label', 'Button text', { half: true }), link('to', 'Goes to')],
+        title: 'Header button & switch',
+        description: 'The coloured button at the right end of the header.',
+        fields: [
+          { type: 'toggle', key: 'visible', label: 'Show the button in the header' },
+          text('label', 'Button text', { half: true }),
+          link('to', 'Button goes to'),
+          { type: 'toggle', key: 'showThemeToggle', label: 'Show the dark / light mode switch' },
+        ],
       },
     },
+  ],
+};
+
+export const footerPage = {
+  title: 'Footer',
+  description: 'The bottom of every page. Choose which blocks show, how many items, and what the texts say.',
+  parts: [
     {
       key: 'footer',
       spec: {
         type: 'group',
-        title: 'Footer',
         fields: [
-          area('about', 'Text under the logo', { rows: 2, help: 'The tagline is shown first, then this text.' }),
-          { type: 'toggle', key: 'buttonVisible', label: 'Show footer button' },
-          text('buttonLabel', 'Footer button text', { half: true }),
-          link('buttonTo', 'Footer button goes to'),
-          text('quickLinksTitle', 'Heading: quick links', { half: true }),
-          text('servicesTitle', 'Heading: services', { half: true }),
-          text('contactTitle', 'Heading: contact', { half: true }),
-          text('copyright', 'Copyright text', { half: true, help: '"© year Business name." is added before this.' }),
-          { type: 'toggle', key: 'showServices', label: 'Show services list in footer' },
+          {
+            type: 'group',
+            title: 'Which blocks to show',
+            description: 'Switch each block on or off.',
+            fields: [
+              { type: 'toggle', key: 'showAbout', label: 'Logo text (tagline + about)' },
+              { type: 'toggle', key: 'buttonVisible', label: 'Footer button' },
+              { type: 'toggle', key: 'showQuickLinks', label: 'Quick links column' },
+              { type: 'toggle', key: 'showServices', label: 'Services column' },
+              { type: 'number', key: 'servicesLimit', label: 'How many services to list', half: true, help: '0 = show all of them.' },
+              { type: 'toggle', key: 'showContact', label: 'Contact column' },
+              { type: 'toggle', key: 'showPhone', label: '… phone number' },
+              { type: 'toggle', key: 'showEmail', label: '… email' },
+              { type: 'toggle', key: 'showAddress', label: '… address' },
+            ],
+          },
+          {
+            type: 'group',
+            title: 'Texts',
+            fields: [
+              area('about', 'Text under the logo', { rows: 2, help: 'The tagline is shown first, then this text.' }),
+              text('buttonLabel', 'Footer button text', { half: true }),
+              link('buttonTo', 'Footer button goes to'),
+              text('quickLinksTitle', 'Heading: quick links', { half: true }),
+              text('servicesTitle', 'Heading: services', { half: true }),
+              text('contactTitle', 'Heading: contact', { half: true }),
+              text('copyright', 'Copyright text', { half: true, help: '"© year Business name." is added before this.' }),
+            ],
+          },
         ],
       },
     },
+    navList('footer'),
   ],
 };
 
@@ -215,10 +261,21 @@ export const homePage = {
   ],
 };
 
+const homeFields = homePage.parts[0].spec.fields;
+const homeOnly = (keys, title, description, openAll = false) => ({
+  title,
+  description,
+  parts: [{ key: 'home', spec: { type: 'group', fields: homeFields.filter((f) => keys.includes(f.key)).map((f) => (openAll || f.key === keys[0] ? { ...f, open: true } : f)) } }],
+});
+export const homeBannerPage = homeOnly(['hero', 'features', 'cta'], 'Home Page', 'The top banner, the feature strip and the bottom banner of the Home page. Services, About and Latest projects have their own pages in the menu.');
+export const servicesPage = homeOnly(['services'], 'Services', 'The "What we make" cards on the Home page (also reached by the Services menu link). Use the switch to hide the whole section.');
+export const aboutPage = homeOnly(['about'], 'About', 'The About us section of the Home page (also reached by the About menu link). Use the switch to hide the whole section.');
+
 export const projectsPage = (content) => ({
   title: 'Projects',
-  description: 'Your project gallery. Add photos or videos, set the category, hide or reorder them.',
+  description: 'Your project gallery and the Projects page. Add photos or videos, set the category, hide or reorder them.',
   parts: [
+    { key: 'pages', spec: { type: 'group', fields: [{ ...onOff('projects', 'Projects page'), open: true }] } },
     {
       key: 'projects',
       spec: {
@@ -250,13 +307,15 @@ export const projectsPage = (content) => ({
         fields: [text('eyebrow', 'Small line above title', { half: true }), text('title', 'Page title', { half: true }), text('allLabel', 'Label of the "All" filter', { half: true }), text('emptyText', 'Text when there are no projects', { half: true })],
       },
     },
+    { key: 'home', spec: { type: 'group', fields: homeFields.filter((f) => f.key === 'projects').map((f) => ({ ...f, title: 'Latest projects on the Home page' })) } },
   ],
 });
 
 export const contactPage = {
   title: 'Contact & Map',
-  description: 'Phone, email, address and Google Map shown on the Contact page and footer, plus the page texts and form labels. Enquiries are saved under Leads and also open on WhatsApp.',
+  description: 'Phone, email, address and Google Map shown on the Contact page and footer, plus the page texts and form labels. Form enquiries are saved under Contact Form Entries.',
   parts: [
+    { key: 'pages', spec: { type: 'group', fields: [{ ...onOff('contact', 'Contact page'), open: true }] } },
     {
       key: 'site',
       spec: {
@@ -269,7 +328,6 @@ export const contactPage = {
           area('address', 'Showroom address', { rows: 2 }),
           text('factoryLocation', 'Factory location', { half: true, help: 'Leave empty to hide it.' }),
           text('hours', 'Consultation hours', { half: true, help: 'Leave empty to hide it.' }),
-          text('whatsapp', 'WhatsApp number', { help: 'Digits only with country code, e.g. 919876543210. Contact form messages open on this number.' }),
           text('mapUrl', 'Google Maps link of the showroom', {
             placeholder: 'https://maps.app.goo.gl/…',
             help: "Open the showroom on Google Maps → Share → Copy link, and paste it here (the embed code <iframe …> also works). A map then appears on the Contact page; tapping it opens Google Maps and starts the route on the visitor's phone or PC. Leave empty to hide the map.",
@@ -303,6 +361,13 @@ export const contactPage = {
             type: 'group',
             title: 'Form',
             fields: [
+              { type: 'section', key: 'fields', title: 'Which boxes the form shows', fields: [
+                { type: 'section', key: 'email', title: 'Email box', fields: [{ type: 'toggle', key: 'show', label: 'Show' }, { type: 'toggle', key: 'required', label: 'Visitor must fill it' }] },
+                { type: 'section', key: 'city', title: 'City box', fields: [{ type: 'toggle', key: 'show', label: 'Show' }, { type: 'toggle', key: 'required', label: 'Visitor must fill it' }] },
+                { type: 'section', key: 'category', title: '“Interested in” dropdown', fields: [{ type: 'toggle', key: 'show', label: 'Show' }, { type: 'toggle', key: 'required', label: 'Visitor must fill it' }] },
+                { type: 'section', key: 'message', title: 'Message box', fields: [{ type: 'toggle', key: 'show', label: 'Show' }, { type: 'toggle', key: 'required', label: 'Visitor must fill it' }] },
+              ], description: 'Name and phone are always asked. Everything else is up to you.', open: true },
+              text('emailFieldLabel', 'Label: email', { half: true }),
               text('nameLabel', 'Label: name', { half: true }),
               text('phoneFieldLabel', 'Label: phone', { half: true }),
               text('cityLabel', 'Label: city', { half: true }),
@@ -310,7 +375,8 @@ export const contactPage = {
               text('categoryPlaceholder', 'Dropdown placeholder', { half: true }),
               text('messageLabel', 'Label: message', { half: true }),
               text('buttonLabel', 'Submit button text', { half: true }),
-              text('successText', 'Message after sending'),
+              text('successTitle', 'Heading after sending'),
+              area('successText', 'Message after sending', { rows: 2 }),
               { type: 'strings', key: 'categories', label: 'Dropdown options (Interested in)', addLabel: 'Add option' },
             ],
           },
@@ -352,3 +418,24 @@ export const offerPage = {
     },
   ],
 };
+
+// Fields the admin can switch off (shown / hidden on the website) — see Hideable in SchemaForm.
+// Only fields that the website really checks are listed here, and only at the page level (not inside repeating lists).
+const HIDEABLE = {
+  site: ['phone', 'email', 'address', 'factoryLocation', 'hours', 'mapUrl'],
+  home: ['subtitle', 'buttonLabel', 'cardButton', 'eyebrow', 'text', 'image', 'ticks'],
+  contact: ['eyebrow', 'infoText', 'mapTitle'],
+};
+(function markHideable() {
+  let skipEyebrow = false; // the hero has no small line above its title on the website
+  const walk = (fields, keys) => (fields || []).forEach((f) => {
+    const was = skipEyebrow;
+    if (f.key === 'hero') skipEyebrow = true;
+    if (f.type === 'list') return;
+    if (keys.includes(f.key) && f.type !== 'section' && f.type !== 'group' && !(f.key === 'eyebrow' && skipEyebrow)) f.hideable = true;
+    if (f.fields) walk(f.fields, keys);
+    skipEyebrow = was;
+  });
+  const pages = [sitePage, menuPage, homePage, homeBannerPage, servicesPage, aboutPage, contactPage, headerPage, footerPage, offerPage, projectsPage({ projects: [] })];
+  pages.forEach((p) => (p.parts || []).forEach((part) => HIDEABLE[part.key] && walk([part.spec], HIDEABLE[part.key])));
+})();

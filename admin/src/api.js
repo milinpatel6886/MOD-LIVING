@@ -1,3 +1,4 @@
+import { API } from './apiBase';
 const TOKEN_KEY = 'modliving:admin-token';
 
 export const getToken = () => {
@@ -33,16 +34,17 @@ async function request(path, { method = 'GET', body, form } = {}) {
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
   let data;
-  setPending(pending + 1);
+  const track = method !== 'GET'; // only saves / uploads / deletes use the full-screen spinner; page loads use skeletons
+  if (track) setPending(pending + 1);
   try {
     try {
-      res = await fetch(`/api/admin${path}`, { method, headers, body: form || (body !== undefined ? JSON.stringify(body) : undefined) });
+      res = await fetch(`${API}/api/admin${path}`, { method, headers, body: form || (body !== undefined ? JSON.stringify(body) : undefined) });
     } catch {
       throw new Error('Cannot reach the server. Is it running?');
     }
     data = await res.json().catch(() => ({}));
   } finally {
-    setPending(pending - 1);
+    if (track) setPending(pending - 1);
   }
   if (res.status === 401 && path !== '/login') onUnauthorized();
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
@@ -64,7 +66,7 @@ export const api = {
   },
   deleteMedia: (name) => request(`/media/${encodeURIComponent(name)}`, { method: 'DELETE' }),
   listLeads: () => request('/leads'),
-  updateLead: (id, status) => request(`/leads/${id}`, { method: 'PATCH', body: { status } }),
+  updateLead: (id, patch) => request(`/leads/${id}`, { method: 'PATCH', body: patch }),
   deleteLead: (id) => request(`/leads/${id}`, { method: 'DELETE' }),
   // Attendance module
   listEmployees: () => request('/hr/employees'),

@@ -3,8 +3,13 @@ import { deepMerge, readJson, writeJson } from './store.js';
 
 export const CONTENT_KEYS = Object.keys(defaultContent);
 
+// Older saved texts that still mention WhatsApp (the form no longer opens it) fall back to the new defaults.
+const LEGACY = ['infoText', 'buttonLabel', 'successText'];
+
 export function getContent() {
-  return deepMerge(structuredClone(defaultContent), readJson('content.json', {}));
+  const content = deepMerge(structuredClone(defaultContent), readJson('content.json', {}));
+  for (const k of LEGACY) if (/whatsapp|send enquiry|contact you soon/i.test(content.contact?.[k] || '')) content.contact[k] = defaultContent.contact[k];
+  return content;
 }
 
 export function saveSection(key, value) {

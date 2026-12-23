@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { CalendarCheck, CheckCircle2, ChevronRight, ExternalLink, FolderOpen, Home, Image as ImageIcon, Inbox, Layers, LayoutDashboard, LogOut, Mail, Menu, Moon, Settings, Sun, Tag, UserCog, X, XCircle } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, ChevronRight, ExternalLink, FolderOpen, Home, Image as ImageIcon, Inbox, Layers, LayoutDashboard, Wrench, Info, ChevronDown, LogOut, Mail, Menu, Moon, Settings, Sun, Tag, UserCog, Users, PanelTop, PanelBottom, X, XCircle } from './icons';
 import { GlobalSpinner, Spinner } from './components/Spinner';
 import { AdminProvider, useAdmin } from './context';
 import Editor from './components/Editor';
+import { ConfirmProvider } from './components/Confirm';
+import { SkForm } from './components/Skeleton';
 import Account from './pages/Account';
 import Dashboard from './pages/Dashboard';
 import Leads from './pages/Leads';
@@ -11,37 +13,52 @@ import Login from './pages/Login';
 import MediaLibrary from './pages/MediaLibrary';
 import Daily from './pages/hr/Daily';
 import Employees from './pages/hr/Employees';
+import EmployeeProfile from './pages/hr/EmployeeProfile';
 import HrSettings from './pages/hr/HrSettings';
 import Leaves from './pages/hr/Leaves';
 import Monthly from './pages/hr/Monthly';
 import Salary from './pages/hr/Salary';
 import { useTheme } from './theme';
-import { contactPage, homePage, menuPage, offerPage, projectsPage, sitePage } from './schemas';
+import { aboutPage, contactPage, footerPage, headerPage, homeBannerPage, menuPage, servicesPage, offerPage, projectsPage, sitePage } from './schemas';
+import { asset } from './apiBase';
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || (import.meta.env.DEV ? 'http://localhost:5173' : '/');
 
 const NAV_GROUPS = [
-  { label: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
+  { label: 'Overview', icon: LayoutDashboard, items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
   {
-    label: 'Website',
+    label: 'Pages',
+    icon: Layers,
     items: [
-      { to: '/pages', label: 'Pages & Menu', icon: Layers },
-      { to: '/home', label: 'Home Page', icon: Home },
+      { to: '/pages', label: 'All pages · On / Off', icon: Layers },
+      { to: '/home', label: 'Home', icon: Home },
+      { to: '/services', label: 'Services', icon: Wrench },
+      { to: '/about', label: 'About', icon: Info },
       { to: '/projects', label: 'Projects', icon: FolderOpen },
       { to: '/contact', label: 'Contact & Map', icon: Mail },
+    ],
+  },
+  {
+    label: 'Site Design',
+    icon: PanelTop,
+    items: [
+      { to: '/header', label: 'Header', icon: PanelTop },
+      { to: '/footer', label: 'Footer', icon: PanelBottom },
       { to: '/offer', label: 'Offer Banner', icon: Tag },
       { to: '/site', label: 'Site Settings', icon: Settings },
       { to: '/media', label: 'Media Library', icon: ImageIcon },
     ],
   },
+  { label: 'Enquiries', icon: Inbox, items: [{ to: '/leads', label: 'Contact Form Entries', icon: Inbox }] },
   {
-    label: 'Business',
+    label: 'Team',
+    icon: Users,
     items: [
-      { to: '/leads', label: 'Leads', icon: Inbox },
+      { to: '/employees', label: 'Employees', icon: Users },
       { to: '/attendance', label: 'Attendance & Salary', icon: CalendarCheck },
     ],
   },
-  { label: 'System', items: [{ to: '/account', label: 'Account', icon: UserCog }] },
+  { label: 'System', icon: UserCog, items: [{ to: '/account', label: 'Account', icon: UserCog }] },
 ];
 const ALL_NAV = NAV_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label })));
 
@@ -50,26 +67,32 @@ function Shell() {
   const [open, setOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const { pathname } = useLocation();
-  const wide = pathname.startsWith('/attendance');
   const current = ALL_NAV.find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to) && i.to !== '/')) || ALL_NAV[0];
   const initial = (email || 'A')[0];
+  // Every menu group starts closed. The group of the page you are on opens by itself.
+  const [openGroups, setOpenGroups] = useState(() => new Set(["Overview"])); // only Dashboard is open at first
+  const toggleGroup = (label) => setOpenGroups((s) => { const n = new Set(s); if (n.has(label)) n.delete(label); else n.add(label); return n; });
 
   return (
     <div className="shell">
       <aside className={`side ${open ? 'is-open' : ''}`}>
         <div className="side__brand">
-          <img src="/uploads/logo-white-300.png" alt="MOD LIVING" />
+          <img src={asset("/uploads/logo-white-300.png")} alt="MOD LIVING" />
           <span>Admin</span>
         </div>
         <div className="side__scroll" onClick={() => setOpen(false)}>
           {NAV_GROUPS.map((g) => (
-            <div key={g.label}>
-              <p className="side__group">{g.label}</p>
-              <nav>
+            <div key={g.label} className={`side__sec ${openGroups.has(g.label) ? 'is-open' : ''} ${current.group === g.label ? 'has-active' : ''}`}>
+              <button type="button" className="side__group" aria-expanded={openGroups.has(g.label)} onClick={(e) => { e.stopPropagation(); toggleGroup(g.label); }}>
+                <g.icon size={17} />
+                <span>{g.label}</span>
+                <ChevronDown size={15} className="side__chev" />
+              </button>
+              <div className="side__sub"><nav>
                 {g.items.map(({ to, label, icon: Icon, end }) => (
-                  <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'is-active' : '')}><Icon size={18} /> {label}</NavLink>
+                  <NavLink key={to} to={to} end={end} tabIndex={openGroups.has(g.label) ? 0 : -1} className={({ isActive }) => (isActive ? 'is-active' : '')}><Icon size={17} /> {label}</NavLink>
                 ))}
-              </nav>
+              </nav></div>
             </div>
           ))}
         </div>
@@ -89,7 +112,7 @@ function Shell() {
           <a href={SITE_URL} target="_blank" rel="noreferrer" className="btn"><ExternalLink size={15} /> <span>View website</span></a>
           <span className="avatar" title={email}>{initial}</span>
         </header>
-        <main className={`content ${wide ? 'content--wide' : ''}`} key={pathname.split('/')[1]}>{content ? <Outlet /> : <p className="muted">Loading…</p>}</main>
+        <main className="content" key={pathname.split('/')[1]}>{content ? <Outlet /> : <SkForm cards={3} />}</main>
       </div>
     </div>
   );
@@ -128,7 +151,11 @@ function Routed() {
         <Route element={<RequireAuth />}>
           <Route index element={<Dashboard />} />
           <Route path="pages" element={<Editor key="pages" page={menuPage} />} />
-          <Route path="home" element={<Editor key="home" page={homePage} />} />
+          <Route path="header" element={<Editor key="header" page={headerPage} />} />
+          <Route path="footer" element={<Editor key="footer" page={footerPage} />} />
+          <Route path="home" element={<Editor key="home" page={homeBannerPage} />} />
+          <Route path="services" element={<Editor key="services" page={servicesPage} />} />
+          <Route path="about" element={<Editor key="about" page={aboutPage} />} />
           <Route path="projects" element={<ProjectsEditor />} />
           <Route path="contact" element={<Editor key="contact" page={contactPage} />} />
           <Route path="offer" element={<Editor key="offer" page={offerPage} />} />
@@ -140,7 +167,9 @@ function Routed() {
           <Route path="attendance/monthly" element={<Monthly />} />
           <Route path="attendance/salary" element={<Salary />} />
           <Route path="attendance/leaves" element={<Leaves />} />
-          <Route path="attendance/employees" element={<Employees />} />
+          <Route path="employees" element={<Employees />} />
+          <Route path="employees/:id" element={<EmployeeProfile />} />
+          <Route path="attendance/employees" element={<Navigate to="/employees" replace />} />
           <Route path="attendance/settings" element={<HrSettings />} />
           <Route path="account" element={<Account />} />
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -160,7 +189,9 @@ export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <AdminProvider>
-        <Routed />
+        <ConfirmProvider>
+          <Routed />
+        </ConfirmProvider>
       </AdminProvider>
     </BrowserRouter>
   );

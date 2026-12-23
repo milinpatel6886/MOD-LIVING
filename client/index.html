@@ -4,10 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/images/favicon-32.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Apply the saved (or device) theme before the first paint so the page never flashes the wrong colours. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('modliving:theme');
+          if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
     <title>MOD LIVING — Modular Kitchens, Wardrobes &amp; Interiors</title>
     <meta name="description" content="MOD LIVING designs and manufactures modular kitchens, wardrobes, bedrooms and living-space furniture. Style that hits home." />
-    <meta name="theme-color" content="#0D0E11" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:title" content="MOD LIVING — Style that hits home" />
     <meta property="og:description" content="Modular kitchens, wardrobes and interiors, designed and made around you." />
     <meta property="og:type" content="website" />

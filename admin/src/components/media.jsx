@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Film, Image as ImageIcon, Trash2, Upload, X } from 'lucide-react';
+import { Check, Film, Image as ImageIcon, Trash2, Upload, X } from '../icons';
 import { api } from '../api';
 import { useAdmin } from '../context';
+import { SkMedia, lastCount } from './Skeleton';
+import { asset } from '../apiBase';
 
 export const isVideoUrl = (src = '') => /\.(mp4|webm|ogv|mov|m4v)(\?.*)?$/i.test(src);
 
@@ -9,7 +11,7 @@ export function Thumb({ src, className = '' }) {
   if (!src) return <div className={`thumb thumb--empty ${className}`}><ImageIcon size={22} /></div>;
   return (
     <div className={`thumb ${className}`}>
-      {isVideoUrl(src) ? <video src={src} muted preload="metadata" /> : <img src={src} alt="" loading="lazy" />}
+      {isVideoUrl(src) ? <video src={asset(src)} muted preload="metadata" /> : <img src={asset(src)} alt="" loading="lazy" />}
       {isVideoUrl(src) && <span className="thumb__badge"><Film size={12} /></span>}
     </div>
   );
@@ -88,7 +90,7 @@ export function MediaPicker({ accept = 'any', onPick, onClose }) {
           )}
         </div>
         <div className="modal__body">
-          {!files && <p className="muted">Loading…</p>}
+          {!files && <SkMedia n={lastCount('media', 6, 12)} />}
           {files && list.length === 0 && <p className="muted">Nothing here yet. Upload a file above.</p>}
           <div className="media-grid">
             {list.map((f) => (

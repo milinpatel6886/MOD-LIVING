@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CalendarCheck, ExternalLink, FolderOpen, Image as ImageIcon, Inbox, Layers, Mail, Users, Wallet } from 'lucide-react';
+import { ArrowUpRight, CalendarCheck, ExternalLink, FolderOpen, Image as ImageIcon, Inbox, Layers, Mail, Users, Wallet } from '../icons';
 import { api } from '../api';
 import { useAdmin } from '../context';
+import { SkDashboard } from '../components/Skeleton';
 import { dateLabel, money, monthOf, monthLabel, todayStr } from './hr/util';
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || (import.meta.env.DEV ? 'http://localhost:5173' : '/');
@@ -20,13 +21,16 @@ export default function Dashboard() {
   const [today, setToday] = useState([]);
   const [payroll, setPayroll] = useState(null);
 
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const day = todayStr();
-    api.listLeads().then(setLeads).catch(() => {});
-    api.listMedia().then(setMedia).catch(() => {});
-    api.listEmployees().then(setEmployees).catch(() => {});
-    api.getAttendance({ from: day, to: day }).then(setToday).catch(() => {});
-    api.getPayroll(monthOf(day)).then(setPayroll).catch(() => {});
+    Promise.allSettled([
+      api.listLeads().then(setLeads),
+      api.listMedia().then(setMedia),
+      api.listEmployees().then(setEmployees),
+      api.getAttendance({ from: day, to: day }).then(setToday),
+      api.getPayroll(monthOf(day)).then(setPayroll),
+    ]).then(() => setLoaded(true));
   }, []);
 
   const newLeads = leads.filter((l) => l.status === 'new').length;
@@ -39,7 +43,7 @@ export default function Dashboard() {
 
   const kpis = [
     { to: '/leads', icon: Inbox, tone: 'red', value: newLeads, label: 'New enquiries', note: `${leads.length} total` },
-    { to: '/attendance/employees', icon: Users, tone: 'blue', value: active.length, label: 'Active employees', note: `${employees.length - active.length} inactive` },
+    { to: '/employees', icon: Users, tone: 'blue', value: active.length, label: 'Active employees', note: `${employees.length - active.length} inactive` },
     { to: '/attendance/salary', icon: Wallet, tone: 'green', value: payroll ? money(payroll.totals.net).replace(/\.00$/, '') : '—', label: 'Net salary this month', note: monthLabel(monthOf(todayStr())) },
     { to: '/projects', icon: FolderOpen, tone: 'brand', value: projectsShown, label: 'Projects on website', note: `${content.projects.length} added · ${media.length} files` },
   ];
@@ -50,8 +54,10 @@ export default function Dashboard() {
     { to: '/projects', icon: FolderOpen, label: 'Add a project' },
     { to: '/media', icon: ImageIcon, label: 'Upload media' },
     { to: '/contact', icon: Mail, label: 'Contact page' },
-    { to: '/attendance/employees', icon: Users, label: 'Add employee' },
+    { to: '/employees', icon: Users, label: 'Add employee' },
   ];
+
+  if (!loaded) return <SkDashboard kpis={kpis.length} />;
 
   return (
     <>
@@ -78,7 +84,7 @@ export default function Dashboard() {
         <section className="card">
           <div className="panel__head"><h2>Today’s attendance</h2><Link to="/attendance/daily" className="link">Mark attendance</Link></div>
           {active.length === 0 ? (
-            <p className="muted">No employees yet. <Link to="/attendance/employees" className="link">Add your first employee</Link></p>
+            <p className="muted">No employees yet. <Link to="/employees" className="link">Add your first employee</Link></p>
           ) : (
             <>
               <div className="big-num">{marked}<span className="muted" style={{ fontSize: "1.1rem", fontWeight: 600 }}>{` / ${active.length} marked`}</span></div>
@@ -104,7 +110,7 @@ export default function Dashboard() {
           {leads.slice(0, 5).map((l) => (
             <div className="mini" key={l.id}>
               <div><strong>{l.name}</strong><div className="muted small">{l.category || 'General'}{l.city ? ` · ${l.city}` : ''}</div></div>
-              <span className={`pill pill--${l.status}`}>{l.status}</span>
+              <span className={`pill pill--${l.status}`}>{({ followup: "Follow-up", lost: "Not interested" })[l.status] || l.status}</span>
             </div>
           ))}
         </section>
@@ -123,7 +129,7 @@ export default function Dashboard() {
             {pages.map((p) => <span key={p.name} className={`st ${p.on ? 'st--present' : 'st--off'}`}>{p.name} · {p.on ? 'Live' : 'Hidden'}</span>)}
           </div>
           <p className="muted small" style={{ margin: '.9rem 0 1rem' }}>Every text, photo, video and button on the website is managed from this panel. Changes go live as soon as you press Save.</p>
-          <Link to="/pages" className="btn btn--small">Manage pages & menu <ArrowUpRight size={14} /></Link>
+          <Link to="/pages" className="btn btn--small">Manage pages <ArrowUpRight size={14} /></Link>
         </section>
       </div>
     </>

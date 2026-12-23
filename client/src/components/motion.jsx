@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { isVideo } from './Media';
 
 export const EASE = [0.22, 1, 0.36, 1];
@@ -51,25 +52,30 @@ export function Item({ children, className, as = 'div' }) {
 
 // Image revealed by a curtain wipe while the picture settles from a zoom.
 export function ImageReveal({ src, alt, className }) {
+  // The wrapper is what we watch for scrolling into view. It is never clipped itself: browsers
+  // treat an element that is fully clipped by its own clip-path as "not visible", so on some
+  // screens (phones) the reveal never started and the picture stayed hidden.
+  const ref = useRef(null);
+  const shown = useInView(ref, { once: true, margin: '0px 0px -80px 0px' });
   const media = isVideo(src) ? { as: motion.video, props: { autoPlay: true, muted: true, loop: true, playsInline: true } } : { as: motion.img, props: { alt, loading: 'lazy' } };
   const Tag = media.as;
   return (
-    <motion.div
-      className={`reveal-img ${className || ''}`}
-      initial={{ clipPath: 'inset(0 100% 0 0)' }}
-      whileInView={{ clipPath: 'inset(0 0% 0 0)' }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 1.3, ease: EASE }}
-    >
-      <Tag
-        src={src}
-        {...media.props}
-        initial={{ scale: 1.35 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 1.8, ease: EASE }}
-      />
-    </motion.div>
+    <div ref={ref} className={`reveal-img ${className || ''}`}>
+      <motion.div
+        className="reveal-img__clip"
+        initial={{ clipPath: 'inset(0 100% 0 0)' }}
+        animate={{ clipPath: shown ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)' }}
+        transition={{ duration: 1.3, ease: EASE }}
+      >
+        <Tag
+          src={src}
+          {...media.props}
+          initial={{ scale: 1.35 }}
+          animate={{ scale: shown ? 1 : 1.35 }}
+          transition={{ duration: 1.8, ease: EASE }}
+        />
+      </motion.div>
+    </div>
   );
 }
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCheck } from 'lucide-react';
+import { CheckCheck } from '../../icons';
 import { api } from '../../api';
 import { useAdmin } from '../../context';
+import { SkList, lastCount, useRemember } from '../../components/Skeleton';
 import { AttendanceEditor, HrHeader, Stepper } from './Shared';
 import { STATUS, dateLabel, offReason, shiftDate, todayStr, useEmployees, useHolidays } from './util';
 
@@ -44,6 +45,7 @@ export default function Daily() {
     }
   };
 
+  useRemember('daily', employees);
   const active = (employees || []).filter((e) => e.status === 'active' && (!e.joiningDate || e.joiningDate <= date));
   const working = active.filter((e) => !offReason(e, date, holidays));
   const count = (s) => working.filter((e) => records[e.id]?.status === s).length;
@@ -63,7 +65,7 @@ export default function Daily() {
         {Object.entries(STATUS).map(([k, s]) => <span key={k} className={`st st--${k}`}>{s.label}: {count(k)}</span>)}
         <span className="st st--none">Not marked: {unmarked}</span>
       </div>
-      {!employees && <p className="muted">Loading…</p>}
+      {!employees && <SkList n={lastCount('daily', 3, 6)} tall={false} />}
       {employees && active.length === 0 && <div className="card empty-state"><p><strong>No active employees for this date.</strong></p><p className="muted">Add employees from the Employees tab.</p></div>}
       <div className="stack">
         {active.map((e) => {

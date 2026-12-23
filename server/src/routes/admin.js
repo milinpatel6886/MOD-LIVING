@@ -9,6 +9,7 @@ import { getAdmin, login, requireAdmin, updateAdmin } from '../lib/auth.js';
 import { UPLOAD_DIR } from '../lib/paths.js';
 import { readJson, writeJson } from '../lib/store.js';
 import { resolveMap } from '../lib/maps.js';
+import { defaultContent } from '../defaultContent.js';
 import hrRoutes from './hr.js';
 
 const router = Router();
@@ -53,6 +54,9 @@ router.put('/content/:key', async (req, res, next) => {
     if (!CONTENT_KEYS.includes(key)) return res.status(404).json({ error: 'Unknown section.' });
     if (!req.body || !('value' in req.body)) return res.status(400).json({ error: 'Missing value.' });
     let { value } = req.body;
+    // A section must keep the shape it was designed with (object stays object, list stays list).
+    const shape = (v) => (Array.isArray(v) ? 'list' : v === null ? 'null' : typeof v);
+    if (shape(value) !== shape(defaultContent[key])) return res.status(400).json({ error: 'Invalid data for this section.' });
     // The pasted Google Maps link is converted once, here, into an embeddable map and a "start directions" link.
     if (key === 'site' && value && typeof value === 'object') {
       const previous = getContent().site;
@@ -125,15 +129,41 @@ router.delete('/media/:name', (req, res) => {
 });
 
 // ───────── Leads (contact form enquiries) ─────────
-router.get('/leads', (req, res) => res.json(readJson('leads.json', [])));
+export const LEAD_STATUSES = ['new', 'contacted', 'interested', 'followup', 'converted', 'lost'];
+const INTERESTS = ['', 'hot', 'warm', 'cold'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Older leads used 'closed'; show them as 'lost' and make sure every lead has all fields.
+const normalize = (l) => ({ email: '', interest: '', followUpDate: '', notes: [], source: 'Website form', ...l, status: l.status === 'closed' ? 'lost' : l.status });
+
+router.get('/leads', (req, res) => res.json(readJson('leads.json', []).map(normalize)));
 
 router.patch('/leads/:id', (req, res) => {
   const leads = readJson('leads.json', []);
   const lead = leads.find((l) => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found.' });
-  if (['new', 'contacted', 'closed'].includes(req.body?.status)) lead.status = req.body.status;
+  const b = req.body || {};
+  if (b.status !== undefined) {
+    if (!LEAD_STATUSES.includes(b.status)) return res.status(400).json({ error: 'Unknown status.' });
+    lead.status = b.status;
+  }
+  if (b.interest !== undefined) {
+    if (!INTERESTS.includes(b.interest)) return res.status(400).json({ error: 'Unknown interest level.' });
+    lead.interest = b.interest;
+  }
+  if (b.followUpDate !== undefined) {
+    if (b.followUpDate && !DATE_RE.test(b.followUpDate)) return res.status(400).json({ error: 'Follow-up date is not valid.' });
+    lead.followUpDate = b.followUpDate;
+    if (b.followUpDate && !b.status && ['new', 'contacted'].includes(lead.status === 'closed' ? 'lost' : lead.status)) lead.status = 'followup';
+  }
+  for (const k of ['name', 'phone', 'city', 'category', 'email']) if (typeof b[k] === 'string') lead[k] = b[k].trim().slice(0, 160);
+  if (typeof b.addNote === 'string' && b.addNote.trim()) {
+    lead.notes = [...(lead.notes || []), { id: crypto.randomUUID(), text: b.addNote.trim().slice(0, 1000), at: new Date().toISOString() }];
+  }
+  if (typeof b.deleteNote === 'string') lead.notes = (lead.notes || []).filter((n) => n.id !== b.deleteNote);
+  lead.updatedAt = new Date().toISOString();
   writeJson('leads.json', leads);
-  res.json(lead);
+  res.json(normalize(lead));
 });
 
 router.delete('/leads/:id', (req, res) => {

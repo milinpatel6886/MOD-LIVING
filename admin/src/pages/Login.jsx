@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CalendarCheck, Eye, EyeOff, Globe, Inbox, Lock, LogIn, Mail, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { CalendarCheck, Eye, EyeOff, Globe, Inbox, Lock, LogIn, Mail, Moon, ShieldCheck, Sun } from '../icons';
 import { useAdmin } from '../context';
 import { useTheme } from '../theme';
+import { asset } from '../apiBase';
 
 const FEATURES = [
   { icon: Globe, text: 'Edit every page, photo, video and button of your website' },
@@ -33,7 +34,7 @@ export default function Login() {
   return (
     <div className="auth">
       <aside className="auth__brand">
-        <img src="/uploads/logo-white-600.png" alt="MOD LIVING" className="auth__logo" />
+        <img src={asset("/uploads/logo-white-600.png")} alt="MOD LIVING" className="auth__logo" />
         <div className="auth__pitch">
           <h2>Run your whole business from <em>one place.</em></h2>
           <p>The control room for MOD LIVING. Manage the website, your team and your customers without touching any code.</p>
@@ -47,7 +48,7 @@ export default function Login() {
       <main className="auth__panel">
         <button type="button" className="icon-btn auth__theme" onClick={toggleTheme} aria-label="Toggle dark mode">{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
         <form className="auth__box" onSubmit={submit}>
-          <img src="/uploads/logo-600.png" alt="MOD LIVING" className="auth__mobile-logo" />
+          <img src={asset("/uploads/logo-600.png")} alt="MOD LIVING" className="auth__mobile-logo" />
           <span className="auth__badge"><ShieldCheck size={14} /> Secure admin area</span>
           <h1>Welcome back</h1>
           <p>Sign in with your admin account to continue.</p>
